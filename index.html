@@ -1,0 +1,868 @@
+﻿<!doctype html>
+<html lang="pl">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<meta name="theme-color" content="#f4f5f3" />
+		<title>AI Relacje — poznajcie się lepiej</title>
+
+		<style>
+			:root {
+				--bg: #f4f5f3;
+				--surface: #ffffff;
+				--text: #202522;
+				--muted: #737b75;
+				--border: #e3e7e2;
+				--accent: #354c40;
+				--accent-light: #eaf0eb;
+			}
+
+			* {
+				box-sizing: border-box;
+			}
+
+			body {
+				margin: 0;
+				min-height: 100vh;
+				padding: 24px;
+				background: var(--bg);
+				color: var(--text);
+				font-family: Arial, sans-serif;
+			}
+
+			button,
+			input {
+				font: inherit;
+			}
+
+			button {
+				cursor: pointer;
+			}
+
+			.app {
+				width: 100%;
+				max-width: 760px;
+				margin: 30px auto;
+			}
+
+			header {
+				display: flex;
+				justify-content: space-between;
+				align-items: center;
+				margin-bottom: 35px;
+			}
+
+			.logo {
+				font-size: 15px;
+				font-weight: 800;
+				letter-spacing: 3px;
+			}
+
+			.header-note {
+				color: var(--muted);
+				font-size: 12px;
+			}
+
+			.screen {
+				display: none;
+				background: var(--surface);
+				border: 1px solid var(--border);
+				border-radius: 20px;
+				padding: 42px;
+				box-shadow: 0 10px 35px rgba(20, 35, 25, 0.04);
+			}
+
+			.screen.active {
+				display: block;
+			}
+
+			h1 {
+				font-size: clamp(32px, 6vw, 48px);
+				line-height: 1.1;
+				letter-spacing: -1.5px;
+				margin: 20px 0;
+			}
+
+			h2 {
+				font-size: 26px;
+				margin: 10px 0 15px;
+			}
+
+			p {
+				line-height: 1.7;
+			}
+
+			.muted {
+				color: var(--muted);
+			}
+
+			.eyebrow {
+				color: var(--muted);
+				font-size: 12px;
+				font-weight: bold;
+				letter-spacing: 2px;
+				text-transform: uppercase;
+			}
+
+			.notice {
+				background: #f4f6f3;
+				border-radius: 12px;
+				padding: 17px;
+				margin: 25px 0;
+				color: #566158;
+				font-size: 14px;
+				line-height: 1.7;
+			}
+
+			.button {
+				display: inline-flex;
+				justify-content: center;
+				align-items: center;
+				min-height: 49px;
+				padding: 13px 22px;
+				border: 1px solid var(--accent);
+				border-radius: 10px;
+				background: var(--accent);
+				color: white;
+				font-weight: bold;
+				transition: 0.2s;
+			}
+
+			.button:hover {
+				background: #26392e;
+			}
+
+			.button.secondary {
+				background: white;
+				color: var(--accent);
+			}
+
+			.button.secondary:hover {
+				background: var(--accent-light);
+			}
+
+			.button:disabled {
+				opacity: 0.4;
+				cursor: not-allowed;
+			}
+
+			.button-row {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 12px;
+				margin-top: 28px;
+			}
+
+			.options {
+				display: grid;
+				grid-template-columns: repeat(2, 1fr);
+				gap: 12px;
+				margin: 22px 0;
+			}
+
+			.option {
+				display: block;
+				padding: 18px;
+				border: 1px solid var(--border);
+				border-radius: 12px;
+				background: white;
+				text-align: left;
+				color: var(--text);
+				transition: 0.2s;
+			}
+
+			.option:hover {
+				border-color: var(--accent);
+				background: #f8faf8;
+			}
+
+			.option.selected {
+				border: 2px solid var(--accent);
+				background: var(--accent-light);
+				padding: 17px;
+			}
+
+			.option strong {
+				display: block;
+				margin-bottom: 6px;
+			}
+
+			.option small {
+				color: var(--muted);
+				line-height: 1.5;
+			}
+
+			.field {
+				margin: 20px 0;
+			}
+
+			.field label {
+				display: block;
+				font-weight: bold;
+				margin-bottom: 9px;
+			}
+
+			.field input {
+				width: 100%;
+				padding: 14px;
+				border: 1px solid var(--border);
+				border-radius: 9px;
+				background: white;
+			}
+
+			.progress-wrap {
+				height: 7px;
+				background: #e9ece8;
+				border-radius: 10px;
+				overflow: hidden;
+				margin: 20px 0 12px;
+			}
+
+			.progress {
+				height: 100%;
+				width: 0%;
+				background: var(--accent);
+				transition: width 0.3s;
+			}
+
+			.question-number {
+				color: var(--muted);
+				font-size: 13px;
+			}
+
+			.answer-list {
+				display: grid;
+				gap: 10px;
+				margin-top: 25px;
+			}
+
+			.answer {
+				width: 100%;
+				padding: 17px;
+				border: 1px solid var(--border);
+				border-radius: 10px;
+				background: white;
+				text-align: left;
+				color: var(--text);
+			}
+
+			.answer:hover {
+				border-color: var(--accent);
+			}
+
+			.answer.selected {
+				border: 2px solid var(--accent);
+				background: var(--accent-light);
+				padding: 16px;
+			}
+
+			.comparison {
+				border: 1px solid var(--border);
+				border-radius: 12px;
+				padding: 18px;
+				margin: 14px 0;
+			}
+
+			.comparison h3 {
+				margin: 0 0 12px;
+				font-size: 16px;
+			}
+
+			.comparison p {
+				margin: 7px 0;
+				font-size: 14px;
+			}
+
+			.match {
+				color: #355d43;
+				font-weight: bold;
+			}
+
+			.difference {
+				color: #795b32;
+				font-weight: bold;
+			}
+
+			footer {
+				text-align: center;
+				color: #929a93;
+				font-size: 12px;
+				margin: 25px 0;
+			}
+
+			@media (max-width: 600px) {
+				body {
+					padding: 12px;
+				}
+
+				.app {
+					margin: 12px auto;
+				}
+
+				.screen {
+					padding: 25px 20px;
+				}
+
+				.options {
+					grid-template-columns: 1fr;
+				}
+
+				header {
+					margin-bottom: 20px;
+				}
+			}
+		</style>
+	</head>
+
+	<body>
+		<div class="app">
+			<header>
+				<div class="logo">AI RELACJE</div>
+				<div class="header-note">Wersja prototypowa</div>
+			</header>
+
+			<!-- EKRAN STARTOWY -->
+			<section class="screen active" id="start">
+				<div class="eyebrow">Poznajcie się lepiej</div>
+				<h1>Relacje zaczynają się od rozmowy.</h1>
+
+				<p class="muted">
+					Odpowiedzcie niezależnie na te same pytania. Zobaczcie, co Was łączy,
+					czym się różnicie i jak możecie lepiej się rozumieć.
+				</p>
+
+				<div class="notice">
+					Każda osoba odpowiada samodzielnie. Odpowiedzi pozostają ukryte przed
+					drugą osobą podczas wypełniania kwestionariusza. Różnice nie
+					oznaczają, że relacja jest gorsza.
+					<br /><br />
+					Aplikacja jest przeznaczona wyłącznie dla osób pełnoletnich (18+).
+				</div>
+
+				<button class="button" onclick="showScreen('relationship')">
+					Rozpocznij →
+				</button>
+			</section>
+
+			<!-- RODZAJ RELACJI -->
+			<section class="screen" id="relationship">
+				<div class="eyebrow">Krok 1 z 3</div>
+				<h2>Jaki rodzaj relacji chcecie poznać?</h2>
+				<p class="muted">
+					Wybierzcie kategorię, która najlepiej opisuje Waszą relację.
+				</p>
+
+				<div class="options" id="relationshipOptions">
+					<button
+						class="option"
+						onclick="chooseRelationship(this, 'Znajomość')">
+						<strong>Znajomość</strong>
+						<small>Chcecie lepiej się poznać.</small>
+					</button>
+
+					<button
+						class="option"
+						onclick="chooseRelationship(this, 'Randkowanie')">
+						<strong>Randkowanie</strong>
+						<small>Poznawanie się i wspólne oczekiwania.</small>
+					</button>
+
+					<button class="option" onclick="chooseRelationship(this, 'Związek')">
+						<strong>Związek</strong>
+						<small>Lepsze zrozumienie codziennej relacji.</small>
+					</button>
+
+					<button class="option" onclick="chooseRelationship(this, 'Przyjaźń')">
+						<strong>Przyjaźń</strong>
+						<small>Wartości, zainteresowania i komunikacja.</small>
+					</button>
+
+					<button
+						class="option"
+						onclick="chooseRelationship(this, 'Małżeństwo')">
+						<strong>Małżeństwo</strong>
+						<small>Wspólne życie i wzajemne rozumienie.</small>
+					</button>
+
+					<button
+						class="option"
+						onclick="chooseRelationship(this, 'Inna relacja')">
+						<strong>Inna relacja</strong>
+						<small>Wybór bez przypisywania etykiet.</small>
+					</button>
+				</div>
+
+				<div class="button-row">
+					<button class="button secondary" onclick="showScreen('start')">
+						Wstecz
+					</button>
+					<button
+						class="button"
+						id="relationshipNext"
+						disabled
+						onclick="showScreen('mode')">
+						Dalej →
+					</button>
+				</div>
+			</section>
+
+			<!-- SPOSÓB UDZIAŁU -->
+			<section class="screen" id="mode">
+				<div class="eyebrow">Krok 2 z 3</div>
+				<h2>Jak chcecie wziąć udział?</h2>
+				<p class="muted">Wybierzcie sposób korzystania z aplikacji.</p>
+
+				<div class="options">
+					<button class="option" onclick="chooseMode(this, 'one')">
+						<strong>Jeden telefon</strong>
+						<small>Przekazujecie sobie urządzenie.</small>
+					</button>
+
+					<button class="option" onclick="chooseMode(this, 'qr')">
+						<strong>Kod QR</strong>
+						<small>Druga osoba dołącza przez zaproszenie.</small>
+					</button>
+
+					<button class="option" onclick="chooseMode(this, 'link')">
+						<strong>Link do udziału</strong>
+						<small>Wysyłacie drugiej osobie zaproszenie.</small>
+					</button>
+
+					<button class="option" onclick="chooseMode(this, 'live')">
+						<strong>Sesja na żywo</strong>
+						<small>Obie osoby odpowiadają na bieżąco.</small>
+					</button>
+				</div>
+
+				<div class="notice" id="modeNotice">Wybierzcie sposób udziału.</div>
+
+				<div class="button-row">
+					<button class="button secondary" onclick="showScreen('relationship')">
+						Wstecz
+					</button>
+					<button
+						class="button"
+						id="modeNext"
+						disabled
+						onclick="continueMode()">
+						Dalej →
+					</button>
+				</div>
+			</section>
+
+			<!-- UCZESTNICY -->
+			<section class="screen" id="participants">
+				<div class="eyebrow">Krok 3 z 3</div>
+				<h2>Kto bierze udział?</h2>
+				<p class="muted">
+					Możecie użyć imion lub dowolnych nazw. Wypełnienie pól nie jest
+					obowiązkowe.
+				</p>
+
+				<div class="field">
+					<label for="personA">Osoba 1</label>
+					<input id="personA" maxlength="30" placeholder="Np. Osoba A" />
+				</div>
+
+				<div class="field">
+					<label for="personB">Osoba 2</label>
+					<input id="personB" maxlength="30" placeholder="Np. Osoba B" />
+				</div>
+
+				<div class="notice">
+					W tym prototypie odpowiedzi są przechowywane wyłącznie w pamięci
+					bieżącej strony. Nie wpisujcie danych osobowych ani informacji,
+					których nie chcecie ujawniać.
+				</div>
+
+				<div class="button-row">
+					<button class="button secondary" onclick="showScreen('mode')">
+						Wstecz
+					</button>
+					<button class="button" onclick="startQuestionnaire()">
+						Rozpocznij pytania →
+					</button>
+				</div>
+			</section>
+
+			<!-- PYTANIA -->
+			<section class="screen" id="questionnaire">
+				<div class="eyebrow" id="participantLabel">Odpowiada osoba 1</div>
+
+				<div class="progress-wrap">
+					<div class="progress" id="progress"></div>
+				</div>
+
+				<div class="question-number" id="questionNumber"></div>
+				<h2 id="questionText"></h2>
+				<p class="muted" id="questionDescription"></p>
+
+				<div class="answer-list" id="answerList"></div>
+
+				<div class="button-row">
+					<button class="button secondary" onclick="skipQuestion()">
+						Pomiń pytanie
+					</button>
+					<button
+						class="button"
+						id="nextQuestion"
+						disabled
+						onclick="nextStep()">
+						Dalej →
+					</button>
+				</div>
+			</section>
+
+			<!-- ZMIANA OSOBY -->
+			<section class="screen" id="handover">
+				<div class="eyebrow">Zmiana uczestnika</div>
+				<h1>Teraz kolej drugiej osoby.</h1>
+
+				<p class="muted">
+					Pierwsza osoba zakończyła odpowiadanie. Przekażcie urządzenie drugiej
+					osobie. Jej odpowiedzi pozostaną oddzielone od odpowiedzi pierwszej
+					osoby.
+				</p>
+
+				<div class="notice">
+					Druga osoba powinna samodzielnie odpowiedzieć na te same pytania. Nie
+					pokazujemy jej wcześniejszych odpowiedzi.
+				</div>
+
+				<button class="button" onclick="beginSecondPerson()">
+					Rozpocznij jako druga osoba →
+				</button>
+			</section>
+
+			<!-- WYNIKI -->
+			<section class="screen" id="results">
+				<div class="eyebrow">Podsumowanie odpowiedzi</div>
+				<h1>Wasze odpowiedzi.</h1>
+
+				<p class="muted">
+					To zestawienie pokazuje podobieństwa i różnice w odpowiedziach. Nie
+					jest oceną jakości ani przyszłości relacji.
+				</p>
+
+				<div id="resultSummary" class="notice"></div>
+				<div id="resultList"></div>
+
+				<div class="button-row">
+					<button class="button secondary" onclick="location.reload()">
+						Zacznij od nowa
+					</button>
+				</div>
+			</section>
+
+			<footer>AI Relacje · Projekt w budowie · Dla osób 18+</footer>
+		</div>
+
+		<script>
+			const questions = [
+				{
+					text: "Jak najchętniej spędzasz wolny czas?",
+					description: "Wybierz odpowiedź najbliższą Twoim preferencjom.",
+					answers: [
+						"W domu, spokojnie",
+						"Na zewnątrz i aktywnie",
+						"Wśród ludzi",
+						"To zależy od dnia",
+					],
+				},
+				{
+					text: "Jak wolisz rozwiązywać nieporozumienia?",
+					description: "Pomyśl o tym, co jest dla Ciebie naturalne.",
+					answers: [
+						"Rozmawiam od razu",
+						"Potrzebuję chwili, żeby przemyśleć sprawę",
+						"Wolę wrócić do tematu później",
+						"Zależy od sytuacji",
+					],
+				},
+				{
+					text: "Jak ważne jest dla Ciebie planowanie?",
+					description: "Nie ma tu dobrej ani złej odpowiedzi.",
+					answers: [
+						"Lubię planować z wyprzedzeniem",
+						"Wolę spontaniczność",
+						"Łączę planowanie ze spontanicznością",
+						"Zależy od rodzaju wydarzenia",
+					],
+				},
+				{
+					text: "Jak najczęściej okazujesz, że ktoś jest dla Ciebie ważny?",
+					description: "Wybierz sposób, który jest Ci najbliższy.",
+					answers: [
+						"Rozmową i uwagą",
+						"Pomocą i działaniem",
+						"Wspólnym czasem",
+						"Małymi gestami",
+					],
+				},
+				{
+					text: "Co jest dla Ciebie ważne podczas rozmowy?",
+					description: "Pomyśl o tym, czego oczekujesz od drugiej osoby.",
+					answers: [
+						"Szczerość",
+						"Spokój i cierpliwość",
+						"Możliwość swobodnego wyrażania myśli",
+						"Wzajemne słuchanie",
+					],
+				},
+				{
+					text: "Jak podchodzisz do nowych doświadczeń?",
+					description: "Wybierz odpowiedź najbliższą Twojemu podejściu.",
+					answers: [
+						"Chętnie próbuję nowych rzeczy",
+						"Wolę sprawdzone rozwiązania",
+						"Najpierw potrzebuję czasu",
+						"Zależy od sytuacji",
+					],
+				},
+				{
+					text: "Jak wyobrażasz sobie dobry wspólny dzień?",
+					description: "Nie ma jednego właściwego sposobu spędzania czasu.",
+					answers: [
+						"Wspólne wyjście i aktywności",
+						"Spokojny czas w domu",
+						"Rozmowy i poznawanie nowych miejsc",
+						"Każdy robi coś swojego, a potem spotykamy się",
+					],
+				},
+				{
+					text: "Co pomaga Ci czuć się wysłuchanym?",
+					description: "Zastanów się, co jest dla Ciebie najbardziej pomocne.",
+					answers: [
+						"Pełna uwaga drugiej osoby",
+						"Pytania i zainteresowanie",
+						"Brak oceniania",
+						"Możliwość spokojnego dokończenia myśli",
+					],
+				},
+			];
+
+			let relationship = "";
+			let mode = "";
+			let currentPerson = 0;
+			let currentQuestion = 0;
+			let selectedAnswer = null;
+
+			const answers = [[], []];
+			const names = ["", ""];
+
+			function showScreen(id) {
+				document.querySelectorAll(".screen").forEach((screen) => {
+					screen.classList.remove("active");
+				});
+				document.getElementById(id).classList.add("active");
+				window.scrollTo(0, 0);
+			}
+
+			function chooseRelationship(button, value) {
+				document
+					.querySelectorAll("#relationshipOptions .option")
+					.forEach((option) => {
+						option.classList.remove("selected");
+					});
+
+				button.classList.add("selected");
+				relationship = value;
+				document.getElementById("relationshipNext").disabled = false;
+			}
+
+			function chooseMode(button, value) {
+				document.querySelectorAll("#mode .option").forEach((option) => {
+					option.classList.remove("selected");
+				});
+
+				button.classList.add("selected");
+				mode = value;
+
+				const notice = document.getElementById("modeNotice");
+				const next = document.getElementById("modeNext");
+
+				if (mode === "one") {
+					notice.textContent =
+						"Tryb jednego telefonu jest dostępny w tym prototypie. Uczestnicy odpowiadają kolejno, bez podglądu odpowiedzi drugiej osoby.";
+					next.disabled = false;
+				} else {
+					notice.textContent =
+						"Ten sposób udziału wymaga jeszcze skonfigurowania serwera i synchronizacji. W tej wersji prototypu działa tryb jednego telefonu.";
+					next.disabled = true;
+				}
+			}
+
+			function continueMode() {
+				if (mode === "one") {
+					showScreen("participants");
+				}
+			}
+
+			function startQuestionnaire() {
+				names[0] = document.getElementById("personA").value.trim() || "Osoba 1";
+				names[1] = document.getElementById("personB").value.trim() || "Osoba 2";
+
+				currentPerson = 0;
+				currentQuestion = 0;
+				answers[0] = [];
+				answers[1] = [];
+
+				renderQuestion();
+				showScreen("questionnaire");
+			}
+
+			function beginSecondPerson() {
+				currentPerson = 1;
+				currentQuestion = 0;
+				renderQuestion();
+				showScreen("questionnaire");
+			}
+
+			function renderQuestion() {
+				const question = questions[currentQuestion];
+
+				selectedAnswer = answers[currentPerson][currentQuestion] ?? null;
+
+				document.getElementById("participantLabel").textContent =
+					"Odpowiada: " + names[currentPerson];
+
+				document.getElementById("questionNumber").textContent =
+					"Pytanie " + (currentQuestion + 1) + " z " + questions.length;
+
+				document.getElementById("questionText").textContent = question.text;
+				document.getElementById("questionDescription").textContent =
+					question.description;
+
+				document.getElementById("progress").style.width =
+					(currentQuestion / questions.length) * 100 + "%";
+
+				const list = document.getElementById("answerList");
+				list.innerHTML = "";
+
+				question.answers.forEach((answer, index) => {
+					const button = document.createElement("button");
+					button.className = "answer";
+					button.textContent = answer;
+
+					if (selectedAnswer === index) {
+						button.classList.add("selected");
+					}
+
+					button.addEventListener("click", () => {
+						selectedAnswer = index;
+
+						list.querySelectorAll(".answer").forEach((item) => {
+							item.classList.remove("selected");
+						});
+
+						button.classList.add("selected");
+						document.getElementById("nextQuestion").disabled = false;
+					});
+
+					list.appendChild(button);
+				});
+
+				document.getElementById("nextQuestion").disabled =
+					selectedAnswer === null;
+			}
+
+			function nextStep() {
+				answers[currentPerson][currentQuestion] = selectedAnswer;
+				moveForward();
+			}
+
+			function skipQuestion() {
+				answers[currentPerson][currentQuestion] = null;
+				moveForward();
+			}
+
+			function moveForward() {
+				currentQuestion++;
+
+				if (currentQuestion < questions.length) {
+					renderQuestion();
+					return;
+				}
+
+				if (currentPerson === 0) {
+					showScreen("handover");
+				} else {
+					showResults();
+				}
+			}
+
+			function showResults() {
+				const resultList = document.getElementById("resultList");
+				const summary = document.getElementById("resultSummary");
+
+				resultList.innerHTML = "";
+
+				let same = 0;
+				let different = 0;
+				let skipped = 0;
+
+				questions.forEach((question, index) => {
+					const a = answers[0][index];
+					const b = answers[1][index];
+
+					if (a === null || a === undefined || b === null || b === undefined) {
+						skipped++;
+					} else if (a === b) {
+						same++;
+					} else {
+						different++;
+					}
+
+					const card = document.createElement("div");
+					card.className = "comparison";
+
+					const title = document.createElement("h3");
+					title.textContent = index + 1 + ". " + question.text;
+					card.appendChild(title);
+
+					const first = document.createElement("p");
+					first.textContent =
+						names[0] +
+						": " +
+						(a === null || a === undefined ? "Pominięto" : question.answers[a]);
+					card.appendChild(first);
+
+					const second = document.createElement("p");
+					second.textContent =
+						names[1] +
+						": " +
+						(b === null || b === undefined ? "Pominięto" : question.answers[b]);
+					card.appendChild(second);
+
+					const status = document.createElement("p");
+
+					if (a === null || a === undefined || b === null || b === undefined) {
+						status.textContent = "Brak dwóch odpowiedzi do porównania.";
+					} else if (a === b) {
+						status.textContent = "Takie same odpowiedzi.";
+						status.className = "match";
+					} else {
+						status.textContent = "Różne odpowiedzi — okazja do rozmowy.";
+						status.className = "difference";
+					}
+
+					card.appendChild(status);
+					resultList.appendChild(card);
+				});
+
+				summary.textContent =
+					"Rodzaj relacji: " +
+					relationship +
+					". Takie same odpowiedzi: " +
+					same +
+					". Różne odpowiedzi: " +
+					different +
+					". Pytania pominięte przez co najmniej jedną osobę: " +
+					skipped +
+					".";
+
+				showScreen("results");
+			}
+		</script>
+	</body>
+</html>
