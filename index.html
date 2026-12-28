@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="pl">
 	<head>
 		<meta charset="UTF-8" />
@@ -557,311 +557,295 @@
 			<footer>AI Relacje · Projekt w budowie · Dla osób 18+</footer>
 		</div>
 
-		<script>
-			const questions = [
-				{
-					text: "Jak najchętniej spędzasz wolny czas?",
-					description: "Wybierz odpowiedź najbliższą Twoim preferencjom.",
-					answers: [
-						"W domu, spokojnie",
-						"Na zewnątrz i aktywnie",
-						"Wśród ludzi",
-						"To zależy od dnia",
-					],
-				},
-				{
-					text: "Jak wolisz rozwiązywać nieporozumienia?",
-					description: "Pomyśl o tym, co jest dla Ciebie naturalne.",
-					answers: [
-						"Rozmawiam od razu",
-						"Potrzebuję chwili, żeby przemyśleć sprawę",
-						"Wolę wrócić do tematu później",
-						"Zależy od sytuacji",
-					],
-				},
-				{
-					text: "Jak ważne jest dla Ciebie planowanie?",
-					description: "Nie ma tu dobrej ani złej odpowiedzi.",
-					answers: [
-						"Lubię planować z wyprzedzeniem",
-						"Wolę spontaniczność",
-						"Łączę planowanie ze spontanicznością",
-						"Zależy od rodzaju wydarzenia",
-					],
-				},
-				{
-					text: "Jak najczęściej okazujesz, że ktoś jest dla Ciebie ważny?",
-					description: "Wybierz sposób, który jest Ci najbliższy.",
-					answers: [
-						"Rozmową i uwagą",
-						"Pomocą i działaniem",
-						"Wspólnym czasem",
-						"Małymi gestami",
-					],
-				},
-				{
-					text: "Co jest dla Ciebie ważne podczas rozmowy?",
-					description: "Pomyśl o tym, czego oczekujesz od drugiej osoby.",
-					answers: [
-						"Szczerość",
-						"Spokój i cierpliwość",
-						"Możliwość swobodnego wyrażania myśli",
-						"Wzajemne słuchanie",
-					],
-				},
-				{
-					text: "Jak podchodzisz do nowych doświadczeń?",
-					description: "Wybierz odpowiedź najbliższą Twojemu podejściu.",
-					answers: [
-						"Chętnie próbuję nowych rzeczy",
-						"Wolę sprawdzone rozwiązania",
-						"Najpierw potrzebuję czasu",
-						"Zależy od sytuacji",
-					],
-				},
-				{
-					text: "Jak wyobrażasz sobie dobry wspólny dzień?",
-					description: "Nie ma jednego właściwego sposobu spędzania czasu.",
-					answers: [
-						"Wspólne wyjście i aktywności",
-						"Spokojny czas w domu",
-						"Rozmowy i poznawanie nowych miejsc",
-						"Każdy robi coś swojego, a potem spotykamy się",
-					],
-				},
-				{
-					text: "Co pomaga Ci czuć się wysłuchanym?",
-					description: "Zastanów się, co jest dla Ciebie najbardziej pomocne.",
-					answers: [
-						"Pełna uwaga drugiej osoby",
-						"Pytania i zainteresowanie",
-						"Brak oceniania",
-						"Możliwość spokojnego dokończenia myśli",
-					],
-				},
-			];
+		<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+		<script type="module">
+			import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+			import {
+				getAuth,
+				signInAnonymously,
+			} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+			import {
+				getFirestore,
+				collection,
+				addDoc,
+				serverTimestamp,
+				doc,
+				getDoc,
+				updateDoc,
+				arrayUnion,
+				onSnapshot,
+			} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
-			let relationship = "";
-			let mode = "";
-			let currentPerson = 0;
-			let currentQuestion = 0;
-			let selectedAnswer = null;
+			const firebaseConfig = {
+				apiKey: "AIzaSyDFqMYEGMrwS9ZCcwDd6hWg6h5KLVmzUgk",
+				authDomain: "ai-relacje.firebaseapp.com",
+				projectId: "ai-relacje",
+				storageBucket: "ai-relacje.firebasestorage.app",
+				messagingSenderId: "988580029754",
+				appId: "1:988580029754:web:7bbeae167919fa573a1c03",
+			};
 
-			const answers = [[], []];
-			const names = ["", ""];
+			const app = initializeApp(firebaseConfig);
+			const auth = getAuth(app);
+			const db = getFirestore(app);
+
+			let selectedRelationship = "";
+			let selectedMode = "";
+			let activeSessionRef = null;
+			let unsubscribeSession = null;
+			let isSessionOwner = false;
 
 			function showScreen(id) {
 				document.querySelectorAll(".screen").forEach((screen) => {
-					screen.classList.remove("active");
+					screen.classList.toggle("active", screen.id === id);
 				});
-				document.getElementById(id).classList.add("active");
-				window.scrollTo(0, 0);
+				window.scrollTo({ top: 0, behavior: "smooth" });
 			}
+			window.showScreen = showScreen;
 
-			function chooseRelationship(button, value) {
+			window.chooseRelationship = function (button, value) {
+				selectedRelationship = value;
 				document
 					.querySelectorAll("#relationshipOptions .option")
-					.forEach((option) => {
-						option.classList.remove("selected");
-					});
-
+					.forEach((el) => el.classList.remove("selected"));
 				button.classList.add("selected");
-				relationship = value;
 				document.getElementById("relationshipNext").disabled = false;
-			}
+			};
 
-			function chooseMode(button, value) {
-				document.querySelectorAll("#mode .option").forEach((option) => {
-					option.classList.remove("selected");
-				});
-
+			window.chooseMode = function (button, value) {
+				selectedMode = value;
+				document
+					.querySelectorAll("#mode .option")
+					.forEach((el) => el.classList.remove("selected"));
 				button.classList.add("selected");
-				mode = value;
+				document.getElementById("modeNext").disabled = false;
 
-				const notice = document.getElementById("modeNotice");
-				const next = document.getElementById("modeNext");
+				const notices = {
+					one: "Tryb jednego urządzenia nie jest jeszcze podłączony do wspólnego kwestionariusza.",
+					qr: "Utworzysz sesję i pokażesz kod QR. Druga osoba zeskanuje go swoim telefonem.",
+					link: "Utworzysz sesję i skopiujesz link, który wyślesz drugiej osobie.",
+					live: "Utworzysz wspólną sesję. Na tym etapie sprawdzamy dołączanie drugiego urządzenia.",
+				};
+				document.getElementById("modeNotice").textContent = notices[value];
+			};
 
-				if (mode === "one") {
-					notice.textContent =
-						"Tryb jednego telefonu jest dostępny w tym prototypie. Uczestnicy odpowiadają kolejno, bez podglądu odpowiedzi drugiej osoby.";
-					next.disabled = false;
-				} else {
-					notice.textContent =
-						"Ten sposób udziału wymaga jeszcze skonfigurowania serwera i synchronizacji. W tej wersji prototypu działa tryb jednego telefonu.";
-					next.disabled = true;
+			window.continueMode = function () {
+				if (!selectedMode) return;
+				showScreen("participants");
+			};
+
+			function makeInviteToken() {
+				const bytes = new Uint8Array(32);
+				crypto.getRandomValues(bytes);
+				return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join(
+					"",
+				);
+			}
+
+			async function ensureSignedIn() {
+				await auth.authStateReady();
+				if (!auth.currentUser) {
+					await signInAnonymously(auth);
 				}
+				return auth.currentUser;
 			}
 
-			function continueMode() {
-				if (mode === "one") {
-					showScreen("participants");
-				}
+			function setSessionStatus(message) {
+				document.getElementById("sessionStatus").textContent = message;
 			}
 
-			function startQuestionnaire() {
-				names[0] = document.getElementById("personA").value.trim() || "Osoba 1";
-				names[1] = document.getElementById("personB").value.trim() || "Osoba 2";
+			function watchSession(sessionRef) {
+				if (unsubscribeSession) unsubscribeSession();
+				unsubscribeSession = onSnapshot(
+					sessionRef,
+					(snapshot) => {
+						if (!snapshot.exists()) {
+							setSessionStatus("Ta sesja już nie istnieje.");
+							return;
+						}
+						const data = snapshot.data();
+						const count = Array.isArray(data.memberUids)
+							? data.memberUids.length
+							: 0;
 
-				currentPerson = 0;
-				currentQuestion = 0;
-				answers[0] = [];
-				answers[1] = [];
-
-				renderQuestion();
-				showScreen("questionnaire");
+						if (count >= 2) {
+							setSessionStatus(
+								"Druga osoba dołączyła. Połączenie między urządzeniami działa. Następnym etapem będzie wspólne przechodzenie przez pytania.",
+							);
+						} else {
+							setSessionStatus(
+								"Czekamy na drugą osobę. Gdy zeskanuje QR lub otworzy link, zobaczysz tutaj potwierdzenie.",
+							);
+						}
+					},
+					(error) => {
+						console.error("Błąd nasłuchiwania sesji:", error);
+						setSessionStatus(
+							"Nie udało się sprawdzić statusu sesji. Odśwież stronę i spróbuj ponownie.",
+						);
+					},
+				);
 			}
 
-			function beginSecondPerson() {
-				currentPerson = 1;
-				currentQuestion = 0;
-				renderQuestion();
-				showScreen("questionnaire");
-			}
+			async function createCloudSession(relationship) {
+				const user = await ensureSignedIn();
+				const inviteToken = makeInviteToken();
 
-			function renderQuestion() {
-				const question = questions[currentQuestion];
-
-				selectedAnswer = answers[currentPerson][currentQuestion] ?? null;
-
-				document.getElementById("participantLabel").textContent =
-					"Odpowiada: " + names[currentPerson];
-
-				document.getElementById("questionNumber").textContent =
-					"Pytanie " + (currentQuestion + 1) + " z " + questions.length;
-
-				document.getElementById("questionText").textContent = question.text;
-				document.getElementById("questionDescription").textContent =
-					question.description;
-
-				document.getElementById("progress").style.width =
-					(currentQuestion / questions.length) * 100 + "%";
-
-				const list = document.getElementById("answerList");
-				list.innerHTML = "";
-
-				question.answers.forEach((answer, index) => {
-					const button = document.createElement("button");
-					button.className = "answer";
-					button.textContent = answer;
-
-					if (selectedAnswer === index) {
-						button.classList.add("selected");
-					}
-
-					button.addEventListener("click", () => {
-						selectedAnswer = index;
-
-						list.querySelectorAll(".answer").forEach((item) => {
-							item.classList.remove("selected");
-						});
-
-						button.classList.add("selected");
-						document.getElementById("nextQuestion").disabled = false;
-					});
-
-					list.appendChild(button);
+				const sessionRef = await addDoc(collection(db, "sessions"), {
+					ownerUid: user.uid,
+					memberUids: [user.uid],
+					relationship: relationship || "Inna relacja",
+					status: "waiting",
+					createdAt: serverTimestamp(),
+					inviteToken,
 				});
 
-				document.getElementById("nextQuestion").disabled =
-					selectedAnswer === null;
+				const inviteLink = `${location.origin}${location.pathname}?session=${sessionRef.id}&invite=${inviteToken}`;
+				return { sessionRef, inviteLink };
 			}
 
-			function nextStep() {
-				answers[currentPerson][currentQuestion] = selectedAnswer;
-				moveForward();
+			async function joinCloudSession(sessionId, inviteToken) {
+				const user = await ensureSignedIn();
+				if (!inviteToken || !/^[a-f0-9]{64}$/i.test(inviteToken)) {
+					throw new Error("Nieprawidłowy lub niepełny link zaproszenia.");
+				}
+
+				const sessionRef = doc(db, "sessions", sessionId);
+
+				// Jeśli ta przeglądarka już dołączyła, nie próbujemy dołączać drugi raz.
+				try {
+					const existing = await getDoc(sessionRef);
+					if (existing.exists()) {
+						const data = existing.data();
+						if (
+							Array.isArray(data.memberUids) &&
+							data.memberUids.includes(user.uid)
+						) {
+							return { sessionRef, session: data };
+						}
+					}
+				} catch (_) {
+					// Osoba zaproszona nie ma prawa odczytać dokumentu przed dołączeniem.
+				}
+
+				await updateDoc(sessionRef, {
+					memberUids: arrayUnion(user.uid),
+					inviteToken: inviteToken,
+				});
+
+				const snapshot = await getDoc(sessionRef);
+				if (!snapshot.exists()) throw new Error("Sesja nie istnieje.");
+				return { sessionRef, session: snapshot.data() };
 			}
 
-			function skipQuestion() {
-				answers[currentPerson][currentQuestion] = null;
-				moveForward();
-			}
+			window.copyInviteLink = async function () {
+				const input = document.getElementById("inviteLink");
+				try {
+					await navigator.clipboard.writeText(input.value);
+					setSessionStatus(
+						"Link został skopiowany. Możesz wysłać go drugiej osobie.",
+					);
+				} catch (error) {
+					input.focus();
+					input.select();
+					setSessionStatus("Zaznaczyłem link — skopiuj go ręcznie.");
+				}
+			};
 
-			function moveForward() {
-				currentQuestion++;
-
-				if (currentQuestion < questions.length) {
-					renderQuestion();
+			window.startQuestionnaire = async function () {
+				if (!selectedMode) {
+					alert("Najpierw wybierz sposób udziału.");
+					showScreen("mode");
 					return;
 				}
 
-				if (currentPerson === 0) {
-					showScreen("handover");
-				} else {
-					showResults();
+				if (selectedMode === "one") {
+					alert(
+						"Tryb jednego urządzenia rozbudujemy w kolejnym etapie. Teraz testujemy sesję na dwóch urządzeniach.",
+					);
+					return;
+				}
+
+				try {
+					setSessionStatus("Tworzenie sesji...");
+					showScreen("invite");
+
+					const result = await createCloudSession(selectedRelationship);
+					activeSessionRef = result.sessionRef;
+					isSessionOwner = true;
+
+					document.getElementById("inviteHeading").textContent =
+						"Zaproś drugą osobę";
+					document.getElementById("inviteDescription").textContent =
+						"Zeskanuj kod QR drugim telefonem albo otwórz link na drugim urządzeniu.";
+					document.getElementById("qrArea").style.display = "block";
+					document.getElementById("inviteLinkArea").style.display = "block";
+					document.getElementById("inviteLink").value = result.inviteLink;
+
+					const qr = document.getElementById("qrCode");
+					qr.innerHTML = "";
+					if (window.QRCode) {
+						new QRCode(qr, {
+							text: result.inviteLink,
+							width: 220,
+							height: 220,
+							correctLevel: QRCode.CorrectLevel.M,
+						});
+					} else {
+						qr.textContent =
+							"Nie udało się załadować generatora QR. Użyj linku poniżej.";
+					}
+
+					watchSession(activeSessionRef);
+				} catch (error) {
+					console.error("Nie udało się utworzyć sesji:", error);
+					setSessionStatus("Nie udało się utworzyć sesji: " + error.message);
+				}
+			};
+
+			async function handleInvitationLink() {
+				const params = new URLSearchParams(location.search);
+				const sessionId = params.get("session");
+				const inviteToken = params.get("invite");
+				if (!sessionId || !inviteToken) return;
+
+				showScreen("invite");
+				document.getElementById("inviteHeading").textContent =
+					"Dołączanie do sesji";
+				document.getElementById("inviteDescription").textContent =
+					"Łączymy Twoje urządzenie z osobą, która wysłała zaproszenie.";
+				document.getElementById("qrArea").style.display = "none";
+				document.getElementById("inviteLinkArea").style.display = "none";
+				setSessionStatus("Łączenie...");
+
+				try {
+					const result = await joinCloudSession(sessionId, inviteToken);
+					activeSessionRef = result.sessionRef;
+					isSessionOwner = false;
+					setSessionStatus(
+						"Dołączono do sesji. Druga osoba zobaczy, że jesteś już w środku. Na razie testujemy połączenie urządzeń — wspólny kwestionariusz dołożymy w następnym etapie.",
+					);
+					watchSession(activeSessionRef);
+				} catch (error) {
+					console.error("Nie udało się dołączyć do sesji:", error);
+					setSessionStatus("Nie udało się dołączyć: " + error.message);
 				}
 			}
 
-			function showResults() {
-				const resultList = document.getElementById("resultList");
-				const summary = document.getElementById("resultSummary");
-
-				resultList.innerHTML = "";
-
-				let same = 0;
-				let different = 0;
-				let skipped = 0;
-
-				questions.forEach((question, index) => {
-					const a = answers[0][index];
-					const b = answers[1][index];
-
-					if (a === null || a === undefined || b === null || b === undefined) {
-						skipped++;
-					} else if (a === b) {
-						same++;
-					} else {
-						different++;
-					}
-
-					const card = document.createElement("div");
-					card.className = "comparison";
-
-					const title = document.createElement("h3");
-					title.textContent = index + 1 + ". " + question.text;
-					card.appendChild(title);
-
-					const first = document.createElement("p");
-					first.textContent =
-						names[0] +
-						": " +
-						(a === null || a === undefined ? "Pominięto" : question.answers[a]);
-					card.appendChild(first);
-
-					const second = document.createElement("p");
-					second.textContent =
-						names[1] +
-						": " +
-						(b === null || b === undefined ? "Pominięto" : question.answers[b]);
-					card.appendChild(second);
-
-					const status = document.createElement("p");
-
-					if (a === null || a === undefined || b === null || b === undefined) {
-						status.textContent = "Brak dwóch odpowiedzi do porównania.";
-					} else if (a === b) {
-						status.textContent = "Takie same odpowiedzi.";
-						status.className = "match";
-					} else {
-						status.textContent = "Różne odpowiedzi — okazja do rozmowy.";
-						status.className = "difference";
-					}
-
-					card.appendChild(status);
-					resultList.appendChild(card);
-				});
-
-				summary.textContent =
-					"Rodzaj relacji: " +
-					relationship +
-					". Takie same odpowiedzi: " +
-					same +
-					". Różne odpowiedzi: " +
-					different +
-					". Pytania pominięte przez co najmniej jedną osobę: " +
-					skipped +
-					".";
-
-				showScreen("results");
+			try {
+				await ensureSignedIn();
+				window.firebaseApp = app;
+				window.firebaseAuth = auth;
+				window.firebaseDB = db;
+				window.createCloudSession = createCloudSession;
+				window.joinCloudSession = joinCloudSession;
+				console.log("AI Relacje: połączono z Firebase.");
+				await handleInvitationLink();
+			} catch (error) {
+				console.error("Błąd Firebase:", error);
+				const status = document.getElementById("sessionStatus");
+				if (status)
+					status.textContent = "Błąd połączenia z Firebase: " + error.message;
 			}
 		</script>
 	</body>
