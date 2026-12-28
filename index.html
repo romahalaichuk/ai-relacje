@@ -5,7 +5,6 @@
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 		<meta name="theme-color" content="#f4f5f3" />
 		<title>AI Relacje — poznajcie się lepiej</title>
-
 		<style>
 			:root {
 				--bg: #f4f5f3;
@@ -311,9 +310,45 @@
 					margin-bottom: 20px;
 				}
 			}
-		</style>
-	</head>
 
+			#qrCode {
+				display: flex;
+				justify-content: center;
+				margin: 24px auto;
+				min-height: 180px;
+			}
+			#qrCode img,
+			#qrCode canvas {
+				max-width: 100%;
+			}
+			.invite-url {
+				width: 100%;
+				padding: 13px;
+				border: 1px solid var(--border);
+				border-radius: 9px;
+			}
+			.status {
+				padding: 12px 14px;
+				border-radius: 10px;
+				background: #f4f6f3;
+				color: #566158;
+				margin: 16px 0;
+				font-size: 14px;
+			}
+			.waiting {
+				text-align: center;
+				padding: 24px 10px;
+			}
+			.answer:disabled {
+				opacity: 0.55;
+				cursor: not-allowed;
+			}
+			.hidden {
+				display: none !important;
+			}
+		</style>
+		<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+	</head>
 	<body>
 		<div class="app">
 			<header>
@@ -321,77 +356,63 @@
 				<div class="header-note">Wersja prototypowa</div>
 			</header>
 
-			<!-- EKRAN STARTOWY -->
 			<section class="screen active" id="start">
 				<div class="eyebrow">Poznajcie się lepiej</div>
 				<h1>Relacje zaczynają się od rozmowy.</h1>
-
 				<p class="muted">
 					Odpowiedzcie niezależnie na te same pytania. Zobaczcie, co Was łączy,
 					czym się różnicie i jak możecie lepiej się rozumieć.
 				</p>
-
 				<div class="notice">
 					Każda osoba odpowiada samodzielnie. Odpowiedzi pozostają ukryte przed
 					drugą osobą podczas wypełniania kwestionariusza. Różnice nie
-					oznaczają, że relacja jest gorsza.
-					<br /><br />
-					Aplikacja jest przeznaczona wyłącznie dla osób pełnoletnich (18+).
+					oznaczają, że relacja jest gorsza.<br /><br />Aplikacja jest
+					przeznaczona wyłącznie dla osób pełnoletnich (18+).
 				</div>
-
 				<button class="button" onclick="showScreen('relationship')">
 					Rozpocznij →
 				</button>
 			</section>
 
-			<!-- RODZAJ RELACJI -->
 			<section class="screen" id="relationship">
 				<div class="eyebrow">Krok 1 z 3</div>
 				<h2>Jaki rodzaj relacji chcecie poznać?</h2>
 				<p class="muted">
 					Wybierzcie kategorię, która najlepiej opisuje Waszą relację.
 				</p>
-
 				<div class="options" id="relationshipOptions">
 					<button
 						class="option"
 						onclick="chooseRelationship(this, 'Znajomość')">
-						<strong>Znajomość</strong>
-						<small>Chcecie lepiej się poznać.</small>
+						<strong>Znajomość</strong><small>Chcecie lepiej się poznać.</small>
 					</button>
-
 					<button
 						class="option"
 						onclick="chooseRelationship(this, 'Randkowanie')">
-						<strong>Randkowanie</strong>
-						<small>Poznawanie się i wspólne oczekiwania.</small>
+						<strong>Randkowanie</strong
+						><small>Poznawanie się i wspólne oczekiwania.</small>
 					</button>
-
 					<button class="option" onclick="chooseRelationship(this, 'Związek')">
-						<strong>Związek</strong>
-						<small>Lepsze zrozumienie codziennej relacji.</small>
+						<strong>Związek</strong
+						><small>Lepsze zrozumienie codziennej relacji.</small>
 					</button>
-
 					<button class="option" onclick="chooseRelationship(this, 'Przyjaźń')">
-						<strong>Przyjaźń</strong>
-						<small>Wartości, zainteresowania i komunikacja.</small>
+						<strong>Przyjaźń</strong
+						><small>Wartości, zainteresowania i komunikacja.</small>
 					</button>
-
 					<button
 						class="option"
 						onclick="chooseRelationship(this, 'Małżeństwo')">
-						<strong>Małżeństwo</strong>
-						<small>Wspólne życie i wzajemne rozumienie.</small>
+						<strong>Małżeństwo</strong
+						><small>Wspólne życie i wzajemne rozumienie.</small>
 					</button>
-
 					<button
 						class="option"
 						onclick="chooseRelationship(this, 'Inna relacja')">
-						<strong>Inna relacja</strong>
-						<small>Wybór bez przypisywania etykiet.</small>
+						<strong>Inna relacja</strong
+						><small>Wybór bez przypisywania etykiet.</small>
 					</button>
 				</div>
-
 				<div class="button-row">
 					<button class="button secondary" onclick="showScreen('start')">
 						Wstecz
@@ -406,36 +427,28 @@
 				</div>
 			</section>
 
-			<!-- SPOSÓB UDZIAŁU -->
 			<section class="screen" id="mode">
 				<div class="eyebrow">Krok 2 z 3</div>
-				<h2>Jak chcecie wziąć udział?</h2>
-				<p class="muted">Wybierzcie sposób korzystania z aplikacji.</p>
-
+				<h2>Jak zaprosicie drugą osobę?</h2>
+				<p class="muted">
+					Obie osoby korzystają z własnego urządzenia. Sesja działa na żywo w
+					obu wariantach.
+				</p>
 				<div class="options">
-					<button class="option" onclick="chooseMode(this, 'one')">
-						<strong>Jeden telefon</strong>
-						<small>Przekazujecie sobie urządzenie.</small>
-					</button>
-
 					<button class="option" onclick="chooseMode(this, 'qr')">
-						<strong>Kod QR</strong>
-						<small>Druga osoba dołącza przez zaproszenie.</small>
+						<strong>Kod QR</strong
+						><small
+							>Druga osoba skanuje kod wyświetlony na Twoim ekranie.</small
+						>
 					</button>
-
 					<button class="option" onclick="chooseMode(this, 'link')">
-						<strong>Link do udziału</strong>
-						<small>Wysyłacie drugiej osobie zaproszenie.</small>
-					</button>
-
-					<button class="option" onclick="chooseMode(this, 'live')">
-						<strong>Sesja na żywo</strong>
-						<small>Obie osoby odpowiadają na bieżąco.</small>
+						<strong>Link do udziału</strong
+						><small>Kopiujesz link i wysyłasz go drugiej osobie.</small>
 					</button>
 				</div>
-
-				<div class="notice" id="modeNotice">Wybierzcie sposób udziału.</div>
-
+				<div class="notice" id="modeNotice">
+					Wybierz sposób wysłania zaproszenia.
+				</div>
 				<div class="button-row">
 					<button class="button secondary" onclick="showScreen('relationship')">
 						Wstecz
@@ -444,111 +457,148 @@
 						class="button"
 						id="modeNext"
 						disabled
-						onclick="continueMode()">
+						onclick="showScreen('participants')">
 						Dalej →
 					</button>
 				</div>
 			</section>
 
-			<!-- UCZESTNICY -->
 			<section class="screen" id="participants">
 				<div class="eyebrow">Krok 3 z 3</div>
-				<h2>Kto bierze udział?</h2>
+				<h2>Jak mamy Cię podpisać?</h2>
 				<p class="muted">
-					Możecie użyć imion lub dowolnych nazw. Wypełnienie pól nie jest
-					obowiązkowe.
+					Wpisz własne imię lub nazwę. Druga osoba poda swoją nazwę na swoim
+					urządzeniu.
 				</p>
-
 				<div class="field">
-					<label for="personA">Osoba 1</label>
-					<input id="personA" maxlength="30" placeholder="Np. Osoba A" />
+					<label for="personA">Twoja nazwa</label
+					><input id="personA" maxlength="30" placeholder="Np. Alex" />
 				</div>
-
-				<div class="field">
-					<label for="personB">Osoba 2</label>
-					<input id="personB" maxlength="30" placeholder="Np. Osoba B" />
-				</div>
-
 				<div class="notice">
-					W tym prototypie odpowiedzi są przechowywane wyłącznie w pamięci
-					bieżącej strony. Nie wpisujcie danych osobowych ani informacji,
-					których nie chcecie ujawniać.
+					Nie wpisujcie danych wrażliwych. Odpowiedzi są przechowywane w
+					Firebase do czasu zakończenia sesji; ta wersja nie ma jeszcze
+					automatycznego usuwania starych sesji.
 				</div>
-
 				<div class="button-row">
 					<button class="button secondary" onclick="showScreen('mode')">
 						Wstecz
 					</button>
-					<button class="button" onclick="startQuestionnaire()">
-						Rozpocznij pytania →
+					<button
+						class="button"
+						id="createSessionBtn"
+						onclick="startQuestionnaire()">
+						Utwórz zaproszenie →
 					</button>
 				</div>
 			</section>
 
-			<!-- PYTANIA -->
-			<section class="screen" id="questionnaire">
-				<div class="eyebrow" id="participantLabel">Odpowiada osoba 1</div>
+			<section class="screen" id="invite">
+				<div class="eyebrow">Zaproszenie do sesji</div>
+				<h1 id="inviteHeading">Zaproś drugą osobę.</h1>
+				<p class="muted" id="inviteDescription">
+					Otwórz link na drugim urządzeniu albo zeskanuj kod QR.
+				</p>
+				<div id="qrCode"></div>
+				<div class="field">
+					<label for="inviteLink">Link do udziału</label
+					><input id="inviteLink" class="invite-url" readonly />
+				</div>
+				<div class="button-row">
+					<button class="button secondary" onclick="copyInviteLink()">
+						Kopiuj link
+					</button>
+				</div>
+				<div class="status" id="sessionStatus">Tworzenie sesji…</div>
+				<p class="muted" id="inviteHint">
+					Gdy druga osoba dołączy i poda nazwę, oboje przejdziecie do pytań.
+				</p>
+			</section>
 
+			<section class="screen" id="joinName">
+				<div class="eyebrow">Dołączanie do sesji</div>
+				<h1>Witaj!</h1>
+				<p class="muted">
+					Wpisz imię lub nazwę, której druga osoba będzie mogła używać.
+				</p>
+				<div class="field">
+					<label for="personB">Twoja nazwa</label
+					><input id="personB" maxlength="30" placeholder="Np. Sam" />
+				</div>
+				<div class="button-row">
+					<button class="button" id="joinBtn" onclick="saveJoinName()">
+						Dołącz →
+					</button>
+				</div>
+				<div class="status" id="joinStatus">Sprawdzanie zaproszenia…</div>
+			</section>
+
+			<section class="screen" id="questionnaire">
+				<div class="eyebrow" id="participantLabel">Twoje odpowiedzi</div>
 				<div class="progress-wrap">
 					<div class="progress" id="progress"></div>
 				</div>
-
 				<div class="question-number" id="questionNumber"></div>
 				<h2 id="questionText"></h2>
-				<p class="muted" id="questionDescription"></p>
-
+				<p class="muted" id="questionDescription">
+					Wybierz odpowiedź, która najlepiej oddaje Twoje zdanie.
+				</p>
 				<div class="answer-list" id="answerList"></div>
-
+				<div class="status" id="questionStatus">
+					Twoje odpowiedzi są prywatne.
+				</div>
 				<div class="button-row">
 					<button class="button secondary" onclick="skipQuestion()">
-						Pomiń pytanie
-					</button>
-					<button
+						Pomiń pytanie</button
+					><button
 						class="button"
 						id="nextQuestion"
 						disabled
-						onclick="nextStep()">
-						Dalej →
+						onclick="submitAnswer()">
+						Zapisz odpowiedź →
 					</button>
 				</div>
 			</section>
 
-			<!-- ZMIANA OSOBY -->
-			<section class="screen" id="handover">
-				<div class="eyebrow">Zmiana uczestnika</div>
-				<h1>Teraz kolej drugiej osoby.</h1>
-
+			<section class="screen" id="waiting">
+				<div class="eyebrow">Sesja na żywo</div>
+				<h1>Odpowiedź zapisana.</h1>
 				<p class="muted">
-					Pierwsza osoba zakończyła odpowiadanie. Przekażcie urządzenie drugiej
-					osobie. Jej odpowiedzi pozostaną oddzielone od odpowiedzi pierwszej
-					osoby.
+					Czekamy, aż druga osoba odpowie na to pytanie. Kolejne pytanie pojawi
+					się u Was obojga dopiero wtedy.
 				</p>
-
-				<div class="notice">
-					Druga osoba powinna samodzielnie odpowiedzieć na te same pytania. Nie
-					pokazujemy jej wcześniejszych odpowiedzi.
-				</div>
-
-				<button class="button" onclick="beginSecondPerson()">
-					Rozpocznij jako druga osoba →
-				</button>
+				<div class="status" id="waitingStatus">Oczekiwanie na drugą osobę…</div>
 			</section>
 
-			<!-- WYNIKI -->
+			<section class="screen" id="reveal">
+				<div class="eyebrow">Koniec pytań</div>
+				<h1>Gotowi na porównanie?</h1>
+				<p class="muted">
+					Odpowiedzi nadal są prywatne. Każda osoba osobno decyduje, czy chce je
+					wspólnie ujawnić.
+				</p>
+				<div class="notice">
+					Wyniki pokażą wyłącznie zestawienie odpowiedzi. Nie będą oceną ani
+					naukowym pomiarem jakości relacji.
+				</div>
+				<button class="button" id="revealBtn" onclick="agreeReveal()">
+					Zgadzam się na wspólne pokazanie odpowiedzi
+				</button>
+				<div class="status" id="revealStatus">Czekamy na decyzję obu osób.</div>
+			</section>
+
 			<section class="screen" id="results">
 				<div class="eyebrow">Podsumowanie odpowiedzi</div>
 				<h1>Wasze odpowiedzi.</h1>
-
 				<p class="muted">
-					To zestawienie pokazuje podobieństwa i różnice w odpowiedziach. Nie
-					jest oceną jakości ani przyszłości relacji.
+					To zestawienie pokazuje podobieństwa i różnice. Nie jest oceną jakości
+					ani przyszłości relacji.
 				</p>
-
 				<div id="resultSummary" class="notice"></div>
 				<div id="resultList"></div>
-
 				<div class="button-row">
-					<button class="button secondary" onclick="location.reload()">
+					<button
+						class="button secondary"
+						onclick="location.href = location.pathname">
 						Zacznij od nowa
 					</button>
 				</div>
@@ -557,7 +607,116 @@
 			<footer>AI Relacje · Projekt w budowie · Dla osób 18+</footer>
 		</div>
 
-		<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+		<script>
+			const screens = [
+				"start",
+				"relationship",
+				"mode",
+				"participants",
+				"invite",
+				"joinName",
+				"questionnaire",
+				"waiting",
+				"reveal",
+				"results",
+			];
+			function showScreen(id) {
+				screens.forEach((x) =>
+					document.getElementById(x)?.classList.toggle("active", x === id),
+				);
+			}
+			let selectedRelationship = "",
+				selectedMode = "";
+			function chooseRelationship(el, value) {
+				document
+					.querySelectorAll("#relationshipOptions .option")
+					.forEach((x) => x.classList.remove("selected"));
+				el.classList.add("selected");
+				selectedRelationship = value;
+				document.getElementById("relationshipNext").disabled = false;
+			}
+			function chooseMode(el, value) {
+				document
+					.querySelectorAll("#mode .option")
+					.forEach((x) => x.classList.remove("selected"));
+				el.classList.add("selected");
+				selectedMode = value;
+				document.getElementById("modeNext").disabled = false;
+				document.getElementById("modeNotice").textContent =
+					value === "qr"
+						? "Kod QR pojawi się po utworzeniu zaproszenia."
+						: "Link do udziału pojawi się po utworzeniu zaproszenia.";
+			}
+			async function startQuestionnaire() {
+				const name = document.getElementById("personA").value.trim();
+				if (!name) {
+					alert("Wpisz swoją nazwę.");
+					return;
+				}
+				const b = document.getElementById("createSessionBtn");
+				b.disabled = true;
+				b.textContent = "Tworzenie…";
+				try {
+					await window.createSessionFlow(
+						name,
+						selectedRelationship,
+						selectedMode,
+					);
+				} catch (e) {
+					alert("Nie udało się utworzyć sesji: " + e.message);
+					b.disabled = false;
+					b.textContent = "Utwórz zaproszenie →";
+				}
+			}
+			async function copyInviteLink() {
+				const i = document.getElementById("inviteLink");
+				try {
+					await navigator.clipboard.writeText(i.value);
+					document.getElementById("sessionStatus").textContent =
+						"Link skopiowany. Możesz go wysłać drugiej osobie.";
+				} catch {
+					i.select();
+					document.execCommand("copy");
+					document.getElementById("sessionStatus").textContent =
+						"Link zaznaczony — skopiuj go.";
+				}
+			}
+			async function saveJoinName() {
+				const name = document.getElementById("personB").value.trim();
+				if (!name) {
+					alert("Wpisz swoją nazwę.");
+					return;
+				}
+				const b = document.getElementById("joinBtn");
+				b.disabled = true;
+				try {
+					await window.saveParticipantName(name);
+				} catch (e) {
+					document.getElementById("joinStatus").textContent =
+						"Błąd: " + e.message;
+					b.disabled = false;
+				}
+			}
+			function skipQuestion() {
+				window.answerCurrentQuestion(null);
+			}
+			function submitAnswer() {
+				const picked = document.querySelector(".answer.selected");
+				if (!picked) return;
+				window.answerCurrentQuestion(picked.dataset.value);
+			}
+			async function agreeReveal() {
+				document.getElementById("revealBtn").disabled = true;
+				try {
+					await window.setRevealConsent();
+				} catch (e) {
+					document.getElementById("revealStatus").textContent =
+						"Błąd: " + e.message;
+					document.getElementById("revealBtn").disabled = false;
+				}
+			}
+		</script>
+
 		<script type="module">
 			import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 			import {
@@ -571,6 +730,7 @@
 				serverTimestamp,
 				doc,
 				getDoc,
+				setDoc,
 				updateDoc,
 				arrayUnion,
 				onSnapshot,
@@ -584,268 +744,394 @@
 				messagingSenderId: "988580029754",
 				appId: "1:988580029754:web:7bbeae167919fa573a1c03",
 			};
-
-			const app = initializeApp(firebaseConfig);
-			const auth = getAuth(app);
-			const db = getFirestore(app);
-
-			let selectedRelationship = "";
-			let selectedMode = "";
-			let activeSessionRef = null;
-			let unsubscribeSession = null;
-			let isSessionOwner = false;
-
-			function showScreen(id) {
-				document.querySelectorAll(".screen").forEach((screen) => {
-					screen.classList.toggle("active", screen.id === id);
-				});
-				window.scrollTo({ top: 0, behavior: "smooth" });
+			const app = initializeApp(firebaseConfig),
+				auth = getAuth(app),
+				db = getFirestore(app);
+			const questions = [
+				{
+					t: "Co najbardziej pomaga Ci czuć się wysłuchaną lub wysłuchanym?",
+					a: [
+						"Uważne słuchanie bez przerywania",
+						"Pytania i zainteresowanie",
+						"Wspólne szukanie rozwiązania",
+						"Spokojna obecność",
+					],
+				},
+				{
+					t: "Jak najchętniej spędzasz wolny czas?",
+					a: [
+						"Aktywnie, poza domem",
+						"Spokojnie, w domu",
+						"Z ludźmi i znajomymi",
+						"Zależnie od nastroju",
+					],
+				},
+				{
+					t: "Co robisz, gdy pojawia się nieporozumienie?",
+					a: [
+						"Wolę porozmawiać od razu",
+						"Potrzebuję chwili, żeby ochłonąć",
+						"Najpierw porządkuję myśli",
+						"Zależy od sytuacji",
+					],
+				},
+				{
+					t: "Co jest dla Ciebie ważne przy podejmowaniu wspólnych decyzji?",
+					a: [
+						"Równe zdanie obu osób",
+						"Rozmowa i kompromis",
+						"Jasny podział odpowiedzialności",
+						"Elastyczność",
+					],
+				},
+				{
+					t: "Jak okazujesz, że ktoś jest dla Ciebie ważny?",
+					a: [
+						"Poświęcam czas i uwagę",
+						"Pomagam w praktycznych sprawach",
+						"Mówię o tym wprost",
+						"Pamiętam o drobnych rzeczach",
+					],
+				},
+				{
+					t: "Ile przestrzeni dla siebie potrzebujesz na co dzień?",
+					a: [
+						"Dużo — lubię własne zajęcia",
+						"Trochę, ale lubię też wspólny czas",
+						"Raczej niewiele",
+						"To zależy od okresu",
+					],
+				},
+				{
+					t: "Co pomaga Ci rozmawiać o trudnych sprawach?",
+					a: [
+						"Spokojna atmosfera",
+						"Bezpośredniość i szczerość",
+						"Czas na przygotowanie",
+						"Poczucie, że nie będę oceniana/y",
+					],
+				},
+				{
+					t: "Jak podchodzisz do planowania?",
+					a: [
+						"Lubię planować z wyprzedzeniem",
+						"Wolę spontaniczność",
+						"Planuję ważne rzeczy, resztę na bieżąco",
+						"Zależy od sytuacji",
+					],
+				},
+			];
+			let uid = null,
+				sessionId = null,
+				inviteToken = null,
+				role = null,
+				ownName = "",
+				sessionData = null,
+				participantData = {},
+				responses = {},
+				currentIndex = 0,
+				unsubs = [];
+			const $ = (id) => document.getElementById(id);
+			function status(id, msg) {
+				if ($(id)) $(id).textContent = msg;
 			}
-			window.showScreen = showScreen;
-
-			window.chooseRelationship = function (button, value) {
-				selectedRelationship = value;
-				document
-					.querySelectorAll("#relationshipOptions .option")
-					.forEach((el) => el.classList.remove("selected"));
-				button.classList.add("selected");
-				document.getElementById("relationshipNext").disabled = false;
-			};
-
-			window.chooseMode = function (button, value) {
-				selectedMode = value;
-				document
-					.querySelectorAll("#mode .option")
-					.forEach((el) => el.classList.remove("selected"));
-				button.classList.add("selected");
-				document.getElementById("modeNext").disabled = false;
-
-				const notices = {
-					one: "Tryb jednego urządzenia nie jest jeszcze podłączony do wspólnego kwestionariusza.",
-					qr: "Utworzysz sesję i pokażesz kod QR. Druga osoba zeskanuje go swoim telefonem.",
-					link: "Utworzysz sesję i skopiujesz link, który wyślesz drugiej osobie.",
-					live: "Utworzysz wspólną sesję. Na tym etapie sprawdzamy dołączanie drugiego urządzenia.",
-				};
-				document.getElementById("modeNotice").textContent = notices[value];
-			};
-
-			window.continueMode = function () {
-				if (!selectedMode) return;
-				showScreen("participants");
-			};
-
-			function makeInviteToken() {
-				const bytes = new Uint8Array(32);
-				crypto.getRandomValues(bytes);
-				return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join(
-					"",
-				);
+			function token() {
+				const b = new Uint8Array(32);
+				crypto.getRandomValues(b);
+				return [...b].map((x) => x.toString(16).padStart(2, "0")).join("");
 			}
-
-			async function ensureSignedIn() {
+			function stopListeners() {
+				unsubs.forEach((f) => f());
+				unsubs = [];
+			}
+			function memberDoc(userId) {
+				return doc(db, "sessions", sessionId, "participants", userId);
+			}
+			function responseDoc(userId) {
+				return doc(db, "sessions", sessionId, "responses", userId);
+			}
+			async function ready() {
 				await auth.authStateReady();
-				if (!auth.currentUser) {
-					await signInAnonymously(auth);
-				}
-				return auth.currentUser;
+				if (!auth.currentUser) await signInAnonymously(auth);
+				uid = auth.currentUser.uid;
+			}
+			function inviteUrl() {
+				return `${location.origin}${location.pathname}?session=${sessionId}&invite=${inviteToken}`;
 			}
 
-			function setSessionStatus(message) {
-				document.getElementById("sessionStatus").textContent = message;
-			}
-
-			function watchSession(sessionRef) {
-				if (unsubscribeSession) unsubscribeSession();
-				unsubscribeSession = onSnapshot(
-					sessionRef,
-					(snapshot) => {
-						if (!snapshot.exists()) {
-							setSessionStatus("Ta sesja już nie istnieje.");
-							return;
-						}
-						const data = snapshot.data();
-						const count = Array.isArray(data.memberUids)
-							? data.memberUids.length
-							: 0;
-
-						if (count >= 2) {
-							setSessionStatus(
-								"Druga osoba dołączyła. Połączenie między urządzeniami działa. Następnym etapem będzie wspólne przechodzenie przez pytania.",
-							);
-						} else {
-							setSessionStatus(
-								"Czekamy na drugą osobę. Gdy zeskanuje QR lub otworzy link, zobaczysz tutaj potwierdzenie.",
-							);
-						}
-					},
-					(error) => {
-						console.error("Błąd nasłuchiwania sesji:", error);
-						setSessionStatus(
-							"Nie udało się sprawdzić statusu sesji. Odśwież stronę i spróbuj ponownie.",
-						);
-					},
-				);
-			}
-
-			async function createCloudSession(relationship) {
-				const user = await ensureSignedIn();
-				const inviteToken = makeInviteToken();
-
-				const sessionRef = await addDoc(collection(db, "sessions"), {
-					ownerUid: user.uid,
-					memberUids: [user.uid],
-					relationship: relationship || "Inna relacja",
+			window.createSessionFlow = async (name, relationship, mode) => {
+				await ready();
+				role = "host";
+				ownName = name;
+				const t = token();
+				const ref = await addDoc(collection(db, "sessions"), {
+					ownerUid: uid,
+					memberUids: [uid],
+					relationship,
 					status: "waiting",
 					createdAt: serverTimestamp(),
-					inviteToken,
+					inviteToken: t,
 				});
-
-				const inviteLink = `${location.origin}${location.pathname}?session=${sessionRef.id}&invite=${inviteToken}`;
-				return { sessionRef, inviteLink };
-			}
-
-			async function joinCloudSession(sessionId, inviteToken) {
-				const user = await ensureSignedIn();
-				if (!inviteToken || !/^[a-f0-9]{64}$/i.test(inviteToken)) {
-					throw new Error("Nieprawidłowy lub niepełny link zaproszenia.");
-				}
-
-				const sessionRef = doc(db, "sessions", sessionId);
-
-				// Jeśli ta przeglądarka już dołączyła, nie próbujemy dołączać drugi raz.
-				try {
-					const existing = await getDoc(sessionRef);
-					if (existing.exists()) {
-						const data = existing.data();
-						if (
-							Array.isArray(data.memberUids) &&
-							data.memberUids.includes(user.uid)
-						) {
-							return { sessionRef, session: data };
-						}
-					}
-				} catch (_) {
-					// Osoba zaproszona nie ma prawa odczytać dokumentu przed dołączeniem.
-				}
-
-				await updateDoc(sessionRef, {
-					memberUids: arrayUnion(user.uid),
-					inviteToken: inviteToken,
+				sessionId = ref.id;
+				inviteToken = t;
+				await setDoc(memberDoc(uid), {
+					name,
+					progressIndex: -1,
+					reveal: false,
+					joinedAt: serverTimestamp(),
 				});
-
-				const snapshot = await getDoc(sessionRef);
-				if (!snapshot.exists()) throw new Error("Sesja nie istnieje.");
-				return { sessionRef, session: snapshot.data() };
-			}
-
-			window.copyInviteLink = async function () {
-				const input = document.getElementById("inviteLink");
-				try {
-					await navigator.clipboard.writeText(input.value);
-					setSessionStatus(
-						"Link został skopiowany. Możesz wysłać go drugiej osobie.",
-					);
-				} catch (error) {
-					input.focus();
-					input.select();
-					setSessionStatus("Zaznaczyłem link — skopiuj go ręcznie.");
+				const url = inviteUrl();
+				$("inviteLink").value = url;
+				$("inviteHeading").textContent =
+					mode === "qr" ? "Zeskanuj kod QR" : "Wyślij link drugiej osobie";
+				$("inviteDescription").textContent =
+					mode === "qr"
+						? "Druga osoba może zeskanować kod telefonem."
+						: "Skopiuj link i wyślij go drugiej osobie.";
+				$("qrCode").innerHTML = "";
+				if (mode === "qr" && window.QRCode) {
+					new QRCode($("qrCode"), { text: url, width: 200, height: 200 });
+				} else if (mode === "qr") {
+					$("qrCode").textContent =
+						"Nie udało się załadować generatora QR. Użyj linku poniżej.";
 				}
-			};
-
-			window.startQuestionnaire = async function () {
-				if (!selectedMode) {
-					alert("Najpierw wybierz sposób udziału.");
-					showScreen("mode");
-					return;
-				}
-
-				if (selectedMode === "one") {
-					alert(
-						"Tryb jednego urządzenia rozbudujemy w kolejnym etapie. Teraz testujemy sesję na dwóch urządzeniach.",
-					);
-					return;
-				}
-
-				try {
-					setSessionStatus("Tworzenie sesji...");
-					showScreen("invite");
-
-					const result = await createCloudSession(selectedRelationship);
-					activeSessionRef = result.sessionRef;
-					isSessionOwner = true;
-
-					document.getElementById("inviteHeading").textContent =
-						"Zaproś drugą osobę";
-					document.getElementById("inviteDescription").textContent =
-						"Zeskanuj kod QR drugim telefonem albo otwórz link na drugim urządzeniu.";
-					document.getElementById("qrArea").style.display = "block";
-					document.getElementById("inviteLinkArea").style.display = "block";
-					document.getElementById("inviteLink").value = result.inviteLink;
-
-					const qr = document.getElementById("qrCode");
-					qr.innerHTML = "";
-					if (window.QRCode) {
-						new QRCode(qr, {
-							text: result.inviteLink,
-							width: 220,
-							height: 220,
-							correctLevel: QRCode.CorrectLevel.M,
-						});
-					} else {
-						qr.textContent =
-							"Nie udało się załadować generatora QR. Użyj linku poniżej.";
-					}
-
-					watchSession(activeSessionRef);
-				} catch (error) {
-					console.error("Nie udało się utworzyć sesji:", error);
-					setSessionStatus("Nie udało się utworzyć sesji: " + error.message);
-				}
-			};
-
-			async function handleInvitationLink() {
-				const params = new URLSearchParams(location.search);
-				const sessionId = params.get("session");
-				const inviteToken = params.get("invite");
-				if (!sessionId || !inviteToken) return;
-
 				showScreen("invite");
-				document.getElementById("inviteHeading").textContent =
-					"Dołączanie do sesji";
-				document.getElementById("inviteDescription").textContent =
-					"Łączymy Twoje urządzenie z osobą, która wysłała zaproszenie.";
-				document.getElementById("qrArea").style.display = "none";
-				document.getElementById("inviteLinkArea").style.display = "none";
-				setSessionStatus("Łączenie...");
+				status("sessionStatus", "Zaproszenie gotowe. Czekamy na drugą osobę…");
+				listenSession();
+			};
 
+			async function joinFromUrl() {
+				const p = new URLSearchParams(location.search);
+				const s = p.get("session"),
+					t = p.get("invite");
+				if (!s || !t) return;
+				await ready();
+				role = "guest";
+				sessionId = s;
+				inviteToken = t;
+				const ref = doc(db, "sessions", sessionId);
 				try {
-					const result = await joinCloudSession(sessionId, inviteToken);
-					activeSessionRef = result.sessionRef;
-					isSessionOwner = false;
-					setSessionStatus(
-						"Dołączono do sesji. Druga osoba zobaczy, że jesteś już w środku. Na razie testujemy połączenie urządzeń — wspólny kwestionariusz dołożymy w następnym etapie.",
-					);
-					watchSession(activeSessionRef);
-				} catch (error) {
-					console.error("Nie udało się dołączyć do sesji:", error);
-					setSessionStatus("Nie udało się dołączyć: " + error.message);
+					await updateDoc(ref, { memberUids: arrayUnion(uid), inviteToken });
+				} catch (joinError) {
+					// Odświeżenie strony przez osobę, która już dołączyła, nie wymaga ponownego dołączania.
+					const existing = await getDoc(ref);
+					if (!existing.exists() || !existing.data().memberUids?.includes(uid))
+						throw joinError;
 				}
+				const snap = await getDoc(ref);
+				if (!snap.exists()) throw new Error("Sesja nie istnieje.");
+				sessionData = snap.data();
+				if (!sessionData.memberUids.includes(uid))
+					throw new Error("Nie udało się dołączyć.");
+				showScreen("joinName");
+				status("joinStatus", "Połączono z sesją. Podaj swoją nazwę.");
 			}
+			window.saveParticipantName = async (name) => {
+				ownName = name;
+				await setDoc(memberDoc(uid), {
+					name,
+					progressIndex: -1,
+					reveal: false,
+					joinedAt: serverTimestamp(),
+				});
+				history.replaceState({}, "", location.pathname);
+				listenSession();
+			};
 
-			try {
-				await ensureSignedIn();
-				window.firebaseApp = app;
-				window.firebaseAuth = auth;
-				window.firebaseDB = db;
-				window.createCloudSession = createCloudSession;
-				window.joinCloudSession = joinCloudSession;
-				console.log("AI Relacje: połączono z Firebase.");
-				await handleInvitationLink();
-			} catch (error) {
-				console.error("Błąd Firebase:", error);
-				const status = document.getElementById("sessionStatus");
-				if (status)
-					status.textContent = "Błąd połączenia z Firebase: " + error.message;
+			function listenSession() {
+				stopListeners();
+				const sr = doc(db, "sessions", sessionId);
+				unsubs.push(
+					onSnapshot(sr, (s) => {
+						if (!s.exists()) {
+							status(
+								role === "host" ? "sessionStatus" : "joinStatus",
+								"Sesja nie istnieje.",
+							);
+							return;
+						}
+						sessionData = s.data();
+						if (sessionData.memberUids.length === 2) {
+							status(
+								"sessionStatus",
+								"Druga osoba dołączyła. Przygotowujemy pytania…",
+							);
+							status("joinStatus", "Dołączono. Sesja jest gotowa.");
+						} else status("sessionStatus", "Czekamy na drugą osobę…");
+						syncProgress();
+					}),
+				);
+				const col = collection(db, "sessions", sessionId, "participants");
+				unsubs.push(
+					onSnapshot(col, (snap) => {
+						participantData = {};
+						snap.forEach((d) => (participantData[d.id] = d.data()));
+						if (
+							sessionData?.memberUids?.length === 2 &&
+							sessionData.memberUids.every((x) => participantData[x]?.name)
+						) {
+							if (role === "host")
+								status(
+									"sessionStatus",
+									"Obie osoby są gotowe. Pytania rozpoczną się automatycznie.",
+								);
+							syncProgress();
+						}
+					}),
+				);
+			}
+			function syncProgress() {
+				if (!sessionData?.memberUids || sessionData.memberUids.length !== 2)
+					return;
+				const ids = sessionData.memberUids;
+				if (!ids.every((x) => participantData[x])) return;
+				const minProgress = Math.min(
+					...ids.map((x) => Number(participantData[x].progressIndex ?? -1)),
+				);
+				const next = minProgress + 1;
+				if (next >= questions.length) {
+					const bothReveal = ids.every(
+						(x) => participantData[x].reveal === true,
+					);
+					if (bothReveal) loadResults(ids);
+					else {
+						showScreen("reveal");
+						status(
+							"revealStatus",
+							ids.some((x) => participantData[x].reveal)
+								? "Druga osoba musi jeszcze wyrazić zgodę."
+								: "Każda osoba osobno decyduje o pokazaniu odpowiedzi.",
+						);
+					}
+					return;
+				}
+				currentIndex = next;
+				const myProgress = Number(participantData[uid]?.progressIndex ?? -1);
+				if (myProgress >= next) {
+					showScreen("waiting");
+					status(
+						"waitingStatus",
+						"Twoja odpowiedź jest zapisana. Czekamy na drugą osobę.",
+					);
+					return;
+				}
+				renderQuestion(next);
+			}
+			function renderQuestion(index) {
+				currentIndex = index;
+				$("participantLabel").textContent = "Odpowiadasz: " + ownName;
+				$("progress").style.width = (index / questions.length) * 100 + "%";
+				$("questionNumber").textContent =
+					`Pytanie ${index + 1} z ${questions.length}`;
+				$("questionText").textContent = questions[index].t;
+				$("answerList").innerHTML = "";
+				questions[index].a.forEach((answer, i) => {
+					const b = document.createElement("button");
+					b.className = "answer";
+					b.textContent = answer;
+					b.dataset.value = answer;
+					b.onclick = () => {
+						document
+							.querySelectorAll("#answerList .answer")
+							.forEach((x) => x.classList.remove("selected"));
+						b.classList.add("selected");
+						$("nextQuestion").disabled = false;
+					};
+					$("answerList").appendChild(b);
+				});
+				$("nextQuestion").disabled = true;
+				status(
+					"questionStatus",
+					"Twoje odpowiedzi nie są widoczne dla drugiej osoby.",
+				);
+				showScreen("questionnaire");
+			}
+			window.answerCurrentQuestion = async (value) => {
+				await setAnswer(value);
+			};
+			async function setAnswer(value) {
+				const ref = responseDoc(uid);
+				const snap = await getDoc(ref);
+				const answers = snap.exists() ? snap.data().answers || {} : {};
+				answers[String(currentIndex)] = value === null ? "(Pominięto)" : value;
+				await setDoc(
+					ref,
+					{ answers, updatedAt: serverTimestamp() },
+					{ merge: true },
+				);
+				await updateDoc(memberDoc(uid), { progressIndex: currentIndex });
+				showScreen("waiting");
+				status("waitingStatus", "Odpowiedź zapisana. Czekamy na drugą osobę…");
+			}
+			window.setRevealConsent = async () => {
+				await updateDoc(memberDoc(uid), { reveal: true });
+				status(
+					"revealStatus",
+					"Twoja zgoda została zapisana. Czekamy na drugą osobę.",
+				);
+			};
+			async function loadResults(ids) {
+				const snaps = await Promise.all(ids.map((x) => getDoc(responseDoc(x))));
+				const names = ids.map((x) => participantData[x].name);
+				const answerSets = snaps.map((s) =>
+					s.exists() ? s.data().answers || {} : {},
+				);
+				let same = 0,
+					compared = 0;
+				$("resultList").innerHTML = "";
+				questions.forEach((q, i) => {
+					const a = answerSets[0][String(i)] || "—",
+						b = answerSets[1][String(i)] || "—";
+					const equal = a === b && a !== "(Pominięto)";
+					if (
+						a !== "(Pominięto)" &&
+						b !== "(Pominięto)" &&
+						a !== "—" &&
+						b !== "—"
+					) {
+						compared++;
+						if (equal) same++;
+					}
+					const card = document.createElement("div");
+					card.className = "comparison";
+					const h = document.createElement("h3");
+					h.textContent = `${i + 1}. ${q.t}`;
+					card.appendChild(h);
+					const p1 = document.createElement("p");
+					p1.textContent = `${names[0]}: ${a}`;
+					card.appendChild(p1);
+					const p2 = document.createElement("p");
+					p2.textContent = `${names[1]}: ${b}`;
+					card.appendChild(p2);
+					const tag = document.createElement("p");
+					tag.className = equal ? "match" : "difference";
+					tag.textContent = equal
+						? "Ta sama odpowiedź"
+						: "Różne odpowiedzi lub pominięcie";
+					card.appendChild(tag);
+					$("resultList").appendChild(card);
+				});
+				$("resultSummary").textContent = compared
+					? `Zgodne odpowiedzi: ${same} z ${compared}. To tylko proste porównanie odpowiedzi, nie ocena relacji.`
+					: "Nie ma wystarczającej liczby wspólnych odpowiedzi do podsumowania.";
+				showScreen("results");
+			}
+			(async () => {
+				try {
+					await ready();
+					const p = new URLSearchParams(location.search);
+					if (p.has("session") && p.has("invite")) await joinFromUrl();
+					console.log("AI Relacje: połączono z Firebase.");
+				} catch (e) {
+					console.error("Firebase / sesja:", e);
+					if (presentJoinError())
+						status("joinStatus", "Nie udało się dołączyć: " + e.message);
+				}
+			})();
+			function presentJoinError() {
+				return $("joinStatus")
+					?.closest(".screen")
+					?.classList.contains("active");
 			}
 		</script>
 	</body>
