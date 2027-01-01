@@ -201,12 +201,14 @@
 				margin-bottom: 9px;
 			}
 
-			.field input {
+			.field input,
+			.field select {
 				width: 100%;
 				padding: 14px;
 				border: 1px solid var(--border);
 				border-radius: 9px;
 				background: white;
+				color: var(--text);
 			}
 
 			.progress-wrap {
@@ -348,6 +350,183 @@
 			}
 		</style>
 		<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+		<style>
+			.ar-card {
+				width: min(calc(100% - 32px), 620px);
+				margin: 35px auto;
+				padding: 28px;
+				box-sizing: border-box;
+				background: white;
+				color: #242424;
+				border-radius: 24px;
+				box-shadow: 0 8px 35px rgba(0, 0, 0, 0.07);
+				font-family: Arial, sans-serif;
+			}
+
+			.ar-topline,
+			.ar-labels,
+			.ar-scale,
+			.ar-buttons {
+				display: flex;
+				justify-content: space-between;
+				align-items: center;
+				gap: 12px;
+			}
+
+			.ar-topline {
+				font-size: 13px;
+				font-weight: bold;
+				color: #777;
+			}
+
+			.ar-progress {
+				height: 7px;
+				background: #ededed;
+				border-radius: 10px;
+				overflow: hidden;
+				margin: 18px 0 28px;
+			}
+
+			.ar-progress-fill {
+				height: 100%;
+				background: #8065d8;
+				border-radius: 10px;
+				transition: width 0.2s ease;
+			}
+
+			.ar-section {
+				color: #8065d8;
+				font-size: 13px;
+				font-weight: bold;
+				text-transform: uppercase;
+				letter-spacing: 1px;
+				margin-bottom: 15px;
+			}
+
+			.ar-question {
+				font-size: clamp(22px, 4vw, 30px);
+				line-height: 1.35;
+				margin-bottom: 12px;
+			}
+
+			.ar-help {
+				color: #777;
+				line-height: 1.6;
+				font-size: 14px;
+			}
+
+			.ar-labels {
+				margin-top: 35px;
+				font-weight: bold;
+			}
+
+			.ar-labels strong {
+				color: #8065d8;
+				font-size: 32px;
+			}
+
+			.ar-slider {
+				width: 100%;
+				margin: 28px 0 12px;
+				accent-color: #8065d8;
+				cursor: pointer;
+				height: 12px;
+			}
+
+			.ar-scale {
+				color: #999;
+				font-size: 12px;
+			}
+
+			.ar-feeling {
+				text-align: center;
+				padding: 16px;
+				margin-top: 24px;
+				background: #f3f0fc;
+				color: #6048b5;
+				border-radius: 14px;
+				font-weight: bold;
+			}
+
+			.ar-buttons {
+				margin-top: 30px;
+			}
+
+			.ar-buttons button {
+				border: 0;
+				border-radius: 12px;
+				padding: 14px 22px;
+				font-size: 15px;
+				font-weight: bold;
+				cursor: pointer;
+			}
+
+			#ar-back {
+				background: #eeeeee;
+				color: #333;
+			}
+
+			#ar-next {
+				background: #8065d8;
+				color: white;
+			}
+
+			#ar-next:disabled,
+			#ar-back:disabled {
+				opacity: 0.4;
+				cursor: not-allowed;
+			}
+
+			.ar-finished {
+				text-align: center;
+				padding-top: 45px;
+				padding-bottom: 45px;
+			}
+
+			.ar-finished-icon {
+				font-size: 48px;
+				color: #16a34a;
+			}
+			.slider-answer {
+				width: 100%;
+				padding: 20px 0;
+			}
+
+			.slider-value {
+				text-align: center;
+				font-size: 32px;
+				font-weight: 700;
+				margin-bottom: 24px;
+			}
+
+			.relationship-slider {
+				width: 100%;
+				height: 12px;
+				cursor: pointer;
+				accent-color: #8b5cf6;
+			}
+
+			.slider-scale {
+				display: flex;
+				justify-content: space-between;
+				gap: 8px;
+				margin-top: 16px;
+				font-size: 12px;
+				color: #888;
+			}
+
+			.slider-scale span {
+				max-width: 100px;
+			}
+
+			.slider-scale span:nth-child(2) {
+				text-align: center;
+			}
+
+			.slider-scale span:last-child {
+				text-align: right;
+			}
+		</style>
 	</head>
 	<body>
 		<div class="app">
@@ -471,13 +650,32 @@
 					urządzeniu.
 				</p>
 				<div class="field">
-					<label for="personA">Twoja nazwa</label
-					><input id="personA" maxlength="30" placeholder="Np. Alex" />
+					<label for="personA">Twoja nazwa</label>
+					<input id="personA" maxlength="30" placeholder="Np. Alex" />
+				</div>
+				<div class="field">
+					<label for="personAGender">Płeć (opcjonalnie)</label>
+					<select id="personAGender">
+						<option value="">Wybierz lub pomiń</option>
+						<option>Kobieta</option>
+						<option>Mężczyzna</option>
+						<option>Inna</option>
+						<option>Wolę nie podawać</option>
+					</select>
+				</div>
+
+				<div class="field">
+					<label for="personABirthDate">Data urodzenia (opcjonalnie)</label>
+					<input id="personABirthDate" type="date" />
+					<small class="muted" id="personAZodiac"
+						>Data służy wyłącznie do wyznaczenia znaku zodiaku.</small
+					>
 				</div>
 				<div class="notice">
-					Nie wpisujcie danych wrażliwych. Odpowiedzi są przechowywane w
-					Firebase do czasu zakończenia sesji; ta wersja nie ma jeszcze
-					automatycznego usuwania starych sesji.
+					Płeć i orientacja są dobrowolne i nie wpływają na wynik. Profil
+					pozostaje na tym urządzeniu; data urodzenia nie jest wysyłana do
+					Firebase. Odpowiedzi są przechowywane w Firebase do czasu zakończenia
+					sesji.
 				</div>
 				<div class="button-row">
 					<button class="button secondary" onclick="showScreen('mode')">
@@ -521,8 +719,31 @@
 					Wpisz imię lub nazwę, której druga osoba będzie mogła używać.
 				</p>
 				<div class="field">
-					<label for="personB">Twoja nazwa</label
-					><input id="personB" maxlength="30" placeholder="Np. Sam" />
+					<label for="personB">Twoja nazwa</label>
+					<input id="personB" maxlength="30" placeholder="Np. Sam" />
+				</div>
+				<div class="field">
+					<label for="personBGender">Płeć (opcjonalnie)</label>
+					<select id="personBGender">
+						<option value="">Wybierz lub pomiń</option>
+						<option>Kobieta</option>
+						<option>Mężczyzna</option>
+						<option>Inna</option>
+						<option>Wolę nie podawać</option>
+					</select>
+				</div>
+
+				<div class="field">
+					<label for="personBBirthDate">Data urodzenia (opcjonalnie)</label>
+					<input id="personBBirthDate" type="date" />
+					<small class="muted" id="personBZodiac"
+						>Data służy wyłącznie do wyznaczenia znaku zodiaku.</small
+					>
+				</div>
+				<div class="notice">
+					Płeć i orientacja są dobrowolne i nie wpływają na wynik. Profil
+					pozostaje na tym urządzeniu; data urodzenia nie jest wysyłana do
+					Firebase.
 				</div>
 				<div class="button-row">
 					<button class="button" id="joinBtn" onclick="saveJoinName()">
@@ -657,10 +878,12 @@
 				b.disabled = true;
 				b.textContent = "Tworzenie…";
 				try {
+					const profile = window.AI_RELACJE_PROFILE.read("personA");
 					await window.createSessionFlow(
 						name,
 						selectedRelationship,
 						selectedMode,
+						profile,
 					);
 				} catch (e) {
 					alert("Nie udało się utworzyć sesji: " + e.message);
@@ -690,7 +913,8 @@
 				const b = document.getElementById("joinBtn");
 				b.disabled = true;
 				try {
-					await window.saveParticipantName(name);
+					const profile = window.AI_RELACJE_PROFILE.read("personB");
+					await window.saveParticipantName(name, profile);
 				} catch (e) {
 					document.getElementById("joinStatus").textContent =
 						"Błąd: " + e.message;
@@ -701,9 +925,11 @@
 				window.answerCurrentQuestion(null);
 			}
 			function submitAnswer() {
-				const picked = document.querySelector(".answer.selected");
-				if (!picked) return;
-				window.answerCurrentQuestion(picked.dataset.value);
+				const slider = document.querySelector(".relationship-slider");
+
+				if (!slider) return;
+
+				window.answerCurrentQuestion(Number(slider.value));
 			}
 			async function agreeReveal() {
 				document.getElementById("revealBtn").disabled = true;
@@ -747,80 +973,24 @@
 			const app = initializeApp(firebaseConfig),
 				auth = getAuth(app),
 				db = getFirestore(app);
-			const questions = [
-				{
-					t: "Co najbardziej pomaga Ci czuć się wysłuchaną lub wysłuchanym?",
-					a: [
-						"Uważne słuchanie bez przerywania",
-						"Pytania i zainteresowanie",
-						"Wspólne szukanie rozwiązania",
-						"Spokojna obecność",
-					],
-				},
-				{
-					t: "Jak najchętniej spędzasz wolny czas?",
-					a: [
-						"Aktywnie, poza domem",
-						"Spokojnie, w domu",
-						"Z ludźmi i znajomymi",
-						"Zależnie od nastroju",
-					],
-				},
-				{
-					t: "Co robisz, gdy pojawia się nieporozumienie?",
-					a: [
-						"Wolę porozmawiać od razu",
-						"Potrzebuję chwili, żeby ochłonąć",
-						"Najpierw porządkuję myśli",
-						"Zależy od sytuacji",
-					],
-				},
-				{
-					t: "Co jest dla Ciebie ważne przy podejmowaniu wspólnych decyzji?",
-					a: [
-						"Równe zdanie obu osób",
-						"Rozmowa i kompromis",
-						"Jasny podział odpowiedzialności",
-						"Elastyczność",
-					],
-				},
-				{
-					t: "Jak okazujesz, że ktoś jest dla Ciebie ważny?",
-					a: [
-						"Poświęcam czas i uwagę",
-						"Pomagam w praktycznych sprawach",
-						"Mówię o tym wprost",
-						"Pamiętam o drobnych rzeczach",
-					],
-				},
-				{
-					t: "Ile przestrzeni dla siebie potrzebujesz na co dzień?",
-					a: [
-						"Dużo — lubię własne zajęcia",
-						"Trochę, ale lubię też wspólny czas",
-						"Raczej niewiele",
-						"To zależy od okresu",
-					],
-				},
-				{
-					t: "Co pomaga Ci rozmawiać o trudnych sprawach?",
-					a: [
-						"Spokojna atmosfera",
-						"Bezpośredniość i szczerość",
-						"Czas na przygotowanie",
-						"Poczucie, że nie będę oceniana/y",
-					],
-				},
-				{
-					t: "Jak podchodzisz do planowania?",
-					a: [
-						"Lubię planować z wyprzedzeniem",
-						"Wolę spontaniczność",
-						"Planuję ważne rzeczy, resztę na bieżąco",
-						"Zależy od sytuacji",
-					],
-				},
-			];
+			const questionnaire = window.AI_RELACJE_QUESTIONNAIRE;
+
+			if (!questionnaire || !Array.isArray(questionnaire.sections)) {
+				throw new Error("Nie udało się załadować kwestionariusza 60 pytań.");
+			}
+
+			const questions = questionnaire.sections.flatMap((section) =>
+				section.questions.map((question) => ({
+					id: question.id,
+					t: question.text,
+					type: question.type,
+					section: section.name,
+				})),
+			);
+
+			if (questions.length !== 60) {
+				throw new Error("Kwestionariusz powinien zawierać dokładnie 60 pytań.");
+			}
 			let uid = null,
 				sessionId = null,
 				inviteToken = null,
@@ -850,6 +1020,17 @@
 			function responseDoc(userId) {
 				return doc(db, "sessions", sessionId, "responses", userId);
 			}
+			function profileDoc(userId) {
+				return doc(db, "sessions", sessionId, "profiles", userId);
+			}
+
+			async function saveProfile(profile = {}) {
+				await setDoc(profileDoc(uid), {
+					gender: String(profile.gender || ""),
+					zodiac: String(profile.zodiac || ""),
+					updatedAt: serverTimestamp(),
+				});
+			}
 			async function ready() {
 				await auth.authStateReady();
 				if (!auth.currentUser) await signInAnonymously(auth);
@@ -859,7 +1040,12 @@
 				return `${location.origin}${location.pathname}?session=${sessionId}&invite=${inviteToken}`;
 			}
 
-			window.createSessionFlow = async (name, relationship, mode) => {
+			window.createSessionFlow = async (
+				name,
+				relationship,
+				mode,
+				profile = {},
+			) => {
 				await ready();
 				role = "host";
 				ownName = name;
@@ -874,6 +1060,7 @@
 				});
 				sessionId = ref.id;
 				inviteToken = t;
+				await saveProfile(profile);
 				await setDoc(memberDoc(uid), {
 					name,
 					progressIndex: -1,
@@ -926,8 +1113,9 @@
 				showScreen("joinName");
 				status("joinStatus", "Połączono z sesją. Podaj swoją nazwę.");
 			}
-			window.saveParticipantName = async (name) => {
+			window.saveParticipantName = async (name, profile = {}) => {
 				ownName = name;
+				await saveProfile(profile);
 				await setDoc(memberDoc(uid), {
 					name,
 					progressIndex: -1,
@@ -1019,31 +1207,68 @@
 			}
 			function renderQuestion(index) {
 				currentIndex = index;
+
+				const question = questions[index];
+
 				$("participantLabel").textContent = "Odpowiadasz: " + ownName;
-				$("progress").style.width = (index / questions.length) * 100 + "%";
+
+				$("progress").style.width =
+					((index + 1) / questions.length) * 100 + "%";
+
 				$("questionNumber").textContent =
 					`Pytanie ${index + 1} z ${questions.length}`;
-				$("questionText").textContent = questions[index].t;
-				$("answerList").innerHTML = "";
-				questions[index].a.forEach((answer, i) => {
-					const b = document.createElement("button");
-					b.className = "answer";
-					b.textContent = answer;
-					b.dataset.value = answer;
-					b.onclick = () => {
-						document
-							.querySelectorAll("#answerList .answer")
-							.forEach((x) => x.classList.remove("selected"));
-						b.classList.add("selected");
-						$("nextQuestion").disabled = false;
-					};
-					$("answerList").appendChild(b);
+
+				$("questionText").textContent = question.t;
+
+				$("questionDescription").textContent =
+					question.section + " — przesuń suwak, aby wyrazić swoją odpowiedź.";
+
+				const list = $("answerList");
+				list.innerHTML = "";
+
+				const wrapper = document.createElement("div");
+				wrapper.className = "slider-answer";
+
+				const valueLabel = document.createElement("div");
+				valueLabel.className = "slider-value";
+				valueLabel.textContent = "50%";
+
+				const slider = document.createElement("input");
+				slider.type = "range";
+				slider.min = "0";
+				slider.max = "100";
+				slider.step = "1";
+				slider.value = "50";
+				slider.className = "relationship-slider";
+
+				const scale = document.createElement("div");
+				scale.className = "slider-scale";
+
+				const left = document.createElement("span");
+				left.textContent = "Zdecydowanie nie";
+
+				const middle = document.createElement("span");
+				middle.textContent = "Nie wiem";
+
+				const right = document.createElement("span");
+				right.textContent = "Zdecydowanie tak";
+
+				scale.append(left, middle, right);
+
+				slider.addEventListener("input", () => {
+					valueLabel.textContent = slider.value + "%";
 				});
-				$("nextQuestion").disabled = true;
+
+				wrapper.append(valueLabel, slider, scale);
+				list.appendChild(wrapper);
+
+				$("nextQuestion").disabled = false;
+
 				status(
 					"questionStatus",
-					"Twoje odpowiedzi nie są widoczne dla drugiej osoby.",
+					"Twoja odpowiedź pozostaje ukryta przed drugą osobą.",
 				);
+
 				showScreen("questionnaire");
 			}
 			window.answerCurrentQuestion = async (value) => {
@@ -1134,5 +1359,11 @@
 					?.classList.contains("active");
 			}
 		</script>
+		<div id="questionnaireRoot"></div>
+		<script src="profile.js"></script>
+
+		<script src="questionnaire.js"></script>
+		<script src="scoring.js"></script>
+		<script src="questionnaire-ui.js"></script>
 	</body>
 </html>
