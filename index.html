@@ -284,6 +284,149 @@
 				font-weight: bold;
 			}
 
+
+			.report-intro {
+				line-height: 1.6;
+			}
+			.report-hero {
+				margin: 18px 0;
+				padding: 24px;
+				border: 1px solid var(--border);
+				border-radius: 16px;
+				background: #f8faf8;
+				text-align: center;
+			}
+			.report-eyebrow {
+				color: var(--muted);
+				font-size: 11px;
+				font-weight: 700;
+				letter-spacing: 1.5px;
+			}
+			.report-score {
+				margin: 12px 0 4px;
+				font-size: clamp(42px, 10vw, 64px);
+				color: var(--accent);
+			}
+			.report-muted {
+				color: var(--muted);
+				font-size: 13px;
+				line-height: 1.5;
+			}
+			.report-stats {
+				display: grid;
+				grid-template-columns: repeat(2, minmax(0, 1fr));
+				gap: 12px;
+				margin-top: 22px;
+				text-align: left;
+			}
+			.report-stat {
+				padding: 14px;
+				border: 1px solid var(--border);
+				border-radius: 12px;
+				background: white;
+			}
+			.report-stat span {
+				display: block;
+				color: var(--muted);
+				font-size: 12px;
+			}
+			.report-stat strong {
+				display: block;
+				margin: 7px 0;
+				font-size: 22px;
+			}
+			.report-bar {
+				height: 8px;
+				margin: 8px 0 12px;
+				border-radius: 20px;
+				overflow: hidden;
+				background: #e8ece8;
+			}
+			.report-bar-fill {
+				height: 100%;
+				border-radius: inherit;
+				background: var(--accent);
+			}
+			.report-progress {
+				padding: 12px 14px;
+				border-radius: 10px;
+				background: #f4f6f3;
+				font-size: 13px;
+				color: var(--muted);
+			}
+			.report-highlight {
+				margin: 18px 0;
+				padding: 18px;
+				border: 1px solid var(--border);
+				border-radius: 14px;
+			}
+			.report-highlight h3 {
+				margin: 0 0 5px;
+				font-size: 16px;
+			}
+			.report-highlight-row {
+				display: flex;
+				justify-content: space-between;
+				gap: 12px;
+				padding: 11px 0;
+				border-top: 1px solid var(--border);
+				font-size: 14px;
+			}
+			.report-section-title {
+				margin: 28px 0 12px;
+				font-size: 21px;
+			}
+			.report-metric {
+				display: flex;
+				justify-content: space-between;
+				gap: 12px;
+				font-size: 13px;
+			}
+			.report-metric-spaced {
+				margin-top: 14px;
+			}
+			.report-interpretation {
+				margin-top: 14px !important;
+				line-height: 1.5;
+			}
+			.report-advice {
+				padding: 12px;
+				border-radius: 9px;
+				background: #f4f6f3;
+				line-height: 1.5;
+			}
+			.report-details {
+				margin-top: 14px;
+				font-size: 14px;
+			}
+			.report-details summary {
+				cursor: pointer;
+				font-weight: 700;
+				padding: 8px 0;
+			}
+			.report-answer-item {
+				padding: 12px 0;
+				border-top: 1px solid var(--border);
+			}
+			.report-answer-item p {
+				color: var(--muted);
+			}
+			.report-closing {
+				margin-top: 22px;
+				padding: 18px;
+				border: 1px solid var(--border);
+				border-radius: 14px;
+				line-height: 1.6;
+			}
+			.report-closing h3 {
+				margin-top: 0;
+			}
+			@media (max-width: 520px) {
+				.report-stats {
+					grid-template-columns: 1fr;
+				}
+			}
+
 			footer {
 				text-align: center;
 				color: #929a93;
@@ -973,23 +1116,35 @@
 			const app = initializeApp(firebaseConfig),
 				auth = getAuth(app),
 				db = getFirestore(app);
-			const questionnaire = window.AI_RELACJE_QUESTIONNAIRE;
+			const questionnaireCatalog = window.AI_RELACJE_QUESTIONNAIRE;
 
-			if (!questionnaire || !Array.isArray(questionnaire.sections)) {
-				throw new Error("Nie udało się załadować kwestionariusza 60 pytań.");
+			if (
+				!questionnaireCatalog ||
+				!Array.isArray(questionnaireCatalog.sections) ||
+				typeof questionnaireCatalog.getForRelationship !== "function"
+			) {
+				throw new Error("Nie udało się załadować zestawów pytań. Sprawdź plik questionnaire.js.");
 			}
 
-			const questions = questionnaire.sections.flatMap((section) =>
-				section.questions.map((question) => ({
-					id: question.id,
-					t: question.text,
-					type: question.type,
-					section: section.name,
-				})),
-			);
+			let activeQuestionnaire = questionnaireCatalog;
+			let questions = [];
 
-			if (questions.length !== 60) {
-				throw new Error("Kwestionariusz powinien zawierać dokładnie 60 pytań.");
+			function selectQuestionnaire(relationship) {
+				activeQuestionnaire = questionnaireCatalog.getForRelationship(relationship);
+				if (!activeQuestionnaire || !Array.isArray(activeQuestionnaire.sections)) {
+					throw new Error("Nie znaleziono zestawu pytań dla wybranej relacji.");
+				}
+				questions = activeQuestionnaire.sections.flatMap((section) =>
+					section.questions.map((question) => ({
+						id: question.id,
+						t: question.text,
+						type: question.type,
+						section: section.name,
+					})),
+				);
+				if (questions.length !== 60) {
+					throw new Error("Wybrany zestaw powinien zawierać dokładnie 60 pytań.");
+				}
 			}
 			let uid = null,
 				sessionId = null,
@@ -1059,6 +1214,7 @@
 					inviteToken: t,
 				});
 				sessionId = ref.id;
+				selectQuestionnaire(relationship);
 				inviteToken = t;
 				await saveProfile(profile);
 				await setDoc(memberDoc(uid), {
@@ -1108,6 +1264,7 @@
 				const snap = await getDoc(ref);
 				if (!snap.exists()) throw new Error("Sesja nie istnieje.");
 				sessionData = snap.data();
+				selectQuestionnaire(sessionData.relationship);
 				if (!sessionData.memberUids.includes(uid))
 					throw new Error("Nie udało się dołączyć.");
 				showScreen("joinName");
@@ -1139,6 +1296,7 @@
 							return;
 						}
 						sessionData = s.data();
+						selectQuestionnaire(sessionData.relationship);
 						if (sessionData.memberUids.length === 2) {
 							status(
 								"sessionStatus",
@@ -1274,20 +1432,39 @@
 			window.answerCurrentQuestion = async (value) => {
 				await setAnswer(value);
 			};
+
 			async function setAnswer(value) {
+				const question = questions[currentIndex];
+
+				if (!question) {
+					throw new Error("Nie znaleziono aktualnego pytania.");
+				}
+
 				const ref = responseDoc(uid);
 				const snap = await getDoc(ref);
+
 				const answers = snap.exists() ? snap.data().answers || {} : {};
-				answers[String(currentIndex)] = value === null ? "(Pominięto)" : value;
+
+				answers[question.id] = value === null ? null : Number(value);
+
 				await setDoc(
 					ref,
-					{ answers, updatedAt: serverTimestamp() },
+					{
+						answers,
+						updatedAt: serverTimestamp(),
+					},
 					{ merge: true },
 				);
-				await updateDoc(memberDoc(uid), { progressIndex: currentIndex });
+
+				await updateDoc(memberDoc(uid), {
+					progressIndex: currentIndex,
+				});
+
 				showScreen("waiting");
+
 				status("waitingStatus", "Odpowiedź zapisana. Czekamy na drugą osobę…");
 			}
+
 			window.setRevealConsent = async () => {
 				await updateDoc(memberDoc(uid), { reveal: true });
 				status(
@@ -1295,50 +1472,166 @@
 					"Twoja zgoda została zapisana. Czekamy na drugą osobę.",
 				);
 			};
+
 			async function loadResults(ids) {
-				const snaps = await Promise.all(ids.map((x) => getDoc(responseDoc(x))));
-				const names = ids.map((x) => participantData[x].name);
-				const answerSets = snaps.map((s) =>
-					s.exists() ? s.data().answers || {} : {},
+				const snaps = await Promise.all(
+					ids.map((id) => getDoc(responseDoc(id))),
 				);
-				let same = 0,
-					compared = 0;
-				$("resultList").innerHTML = "";
-				questions.forEach((q, i) => {
-					const a = answerSets[0][String(i)] || "—",
-						b = answerSets[1][String(i)] || "—";
-					const equal = a === b && a !== "(Pominięto)";
-					if (
-						a !== "(Pominięto)" &&
-						b !== "(Pominięto)" &&
-						a !== "—" &&
-						b !== "—"
-					) {
-						compared++;
-						if (equal) same++;
-					}
-					const card = document.createElement("div");
-					card.className = "comparison";
-					const h = document.createElement("h3");
-					h.textContent = `${i + 1}. ${q.t}`;
-					card.appendChild(h);
-					const p1 = document.createElement("p");
-					p1.textContent = `${names[0]}: ${a}`;
-					card.appendChild(p1);
-					const p2 = document.createElement("p");
-					p2.textContent = `${names[1]}: ${b}`;
-					card.appendChild(p2);
-					const tag = document.createElement("p");
-					tag.className = equal ? "match" : "difference";
-					tag.textContent = equal
-						? "Ta sama odpowiedź"
-						: "Różne odpowiedzi lub pominięcie";
-					card.appendChild(tag);
-					$("resultList").appendChild(card);
+				const names = ids.map((id) => participantData[id]?.name || "Uczestnik");
+				const answerSets = snaps.map((snap) =>
+					snap.exists() ? snap.data().answers || {} : {},
+				);
+				const report = window.AI_RELACJE_SCORING.calculate(
+					activeQuestionnaire,
+					answerSets[0],
+					answerSets[1],
+				);
+				const resultList = $("resultList");
+				resultList.innerHTML = "";
+
+				const formatScore = (value) =>
+					value === null || !Number.isFinite(value)
+						? "Brak danych"
+						: Math.round(value) + "%";
+
+				const make = (tag, className, text) => {
+					const el = document.createElement(tag);
+					if (className) el.className = className;
+					if (text !== undefined) el.textContent = text;
+					return el;
+				};
+
+				const makeBar = (value) => {
+					const wrap = make("div", "report-bar");
+					const fill = make("div", "report-bar-fill");
+					fill.style.width = (value === null ? 0 : Math.max(0, Math.min(100, value))) + "%";
+					wrap.appendChild(fill);
+					return wrap;
+				};
+
+				const summary = $("resultSummary");
+				summary.className = "notice report-intro";
+				summary.textContent =
+					"Raport dla kategorii: " + activeQuestionnaire.relationship +
+					". Pokazuje Wasze odpowiedzi, ich podobieństwo i tematy warte rozmowy. " +
+					"Nie przewiduje przyszłości relacji ani nie wydaje oceny żadnej osobie.";
+
+				const hero = make("div", "report-hero");
+				hero.appendChild(make("div", "report-eyebrow", "PODSUMOWANIE WASZYCH ODPOWIEDZI"));
+				hero.appendChild(make("h2", "report-score", formatScore(report.overall)));
+				hero.appendChild(make("p", "report-muted",
+					"Orientacyjny wskaźnik zestawienia odpowiedzi — nie jest naukową miarą dopasowania."));
+				const stats = make("div", "report-stats");
+				[
+					["Ocena doświadczeń", report.quality],
+					["Podobieństwo odpowiedzi", report.alignment],
+				].forEach(([label, value]) => {
+					const stat = make("div", "report-stat");
+					stat.appendChild(make("span", "", label));
+					stat.appendChild(make("strong", "", formatScore(value)));
+					stat.appendChild(makeBar(value));
+					stats.appendChild(stat);
 				});
-				$("resultSummary").textContent = compared
-					? `Zgodne odpowiedzi: ${same} z ${compared}. To tylko proste porównanie odpowiedzi, nie ocena relacji.`
-					: "Nie ma wystarczającej liczby wspólnych odpowiedzi do podsumowania.";
+				hero.appendChild(stats);
+				resultList.appendChild(hero);
+
+				const progressInfo = make(
+					"p",
+					"report-progress",
+					names[0] + ": " + report.answeredA + "/" + report.totalQuestions +
+					" odpowiedzi · " + names[1] + ": " + report.answeredB +
+					"/" + report.totalQuestions + " odpowiedzi."
+				);
+				resultList.appendChild(progressInfo);
+
+				const validSections = report.sections.filter(
+					(section) => section.quality !== null
+				);
+				const strongest = [...validSections]
+					.sort((a, b) => b.quality - a.quality)
+					.slice(0, 3);
+				const focus = [...validSections]
+					.sort((a, b) => a.quality - b.quality)
+					.slice(0, 3);
+
+				function addSectionHighlights(title, subtitle, items, className) {
+					const block = make("section", "report-highlight " + className);
+					block.appendChild(make("h3", "", title));
+					block.appendChild(make("p", "report-muted", subtitle));
+					if (!items.length) {
+						block.appendChild(make("p", "", "Za mało odpowiedzi, aby wskazać obszary."));
+					} else {
+						items.forEach((section) => {
+							const line = make("div", "report-highlight-row");
+							line.appendChild(make("span", "", section.name));
+							line.appendChild(make("strong", "", formatScore(section.quality)));
+							block.appendChild(line);
+						});
+					}
+					resultList.appendChild(block);
+				}
+
+				addSectionHighlights(
+					"Wasze mocniejsze obszary",
+					"To obszary z najwyższą średnią oceną doświadczeń.",
+					strongest,
+					"report-strengths"
+				);
+				addSectionHighlights(
+					"Obszary warte rozmowy",
+					"Niższa ocena nie oznacza porażki — wskazuje temat, któremu możecie poświęcić uwagę.",
+					focus,
+					"report-focus"
+				);
+
+				resultList.appendChild(make("h2", "report-section-title", "Wyniki według obszarów"));
+
+				report.sections.forEach((section) => {
+					const card = make("article", "comparison report-card");
+					card.appendChild(make("h3", "", section.name));
+
+					const qualityLine = make("div", "report-metric");
+					qualityLine.appendChild(make("span", "", "Ocena doświadczeń"));
+					qualityLine.appendChild(make("strong", "", formatScore(section.quality)));
+					card.appendChild(qualityLine);
+					card.appendChild(makeBar(section.quality));
+
+					const alignmentLine = make("div", "report-metric report-metric-spaced");
+					alignmentLine.appendChild(make("span", "", "Podobieństwo odpowiedzi"));
+					alignmentLine.appendChild(make("strong", "", formatScore(section.alignment)));
+					card.appendChild(alignmentLine);
+					card.appendChild(makeBar(section.alignment));
+
+					card.appendChild(make("p", "report-interpretation", section.interpretation));
+					card.appendChild(make("p", "report-advice", "Pomysł na rozmowę: " + section.advice));
+
+					const details = make("details", "report-details");
+					details.appendChild(make("summary", "", "Porównaj odpowiedzi"));
+					const sourceSection = activeQuestionnaire.sections.find(
+						(source) => source.id === section.id,
+					);
+					(sourceSection?.questions || []).forEach((question) => {
+						const item = make("div", "report-answer-item");
+						item.appendChild(make("strong", "", question.text));
+						const a = answerSets[0][question.id];
+						const b = answerSets[1][question.id];
+						item.appendChild(make("p", "", names[0] + ": " +
+							(typeof a === "number" ? a + "%" : "Pominięto")));
+						item.appendChild(make("p", "", names[1] + ": " +
+							(typeof b === "number" ? b + "%" : "Pominięto")));
+						details.appendChild(item);
+					});
+					card.appendChild(details);
+					resultList.appendChild(card);
+				});
+
+				const closing = make("div", "report-closing");
+				closing.appendChild(make("h3", "", "Jak korzystać z tego raportu?"));
+				closing.appendChild(make("p", "",
+					"Potraktujcie wyniki jako początek rozmowy, a nie werdykt. Wybierzcie jeden temat, " +
+					"w którym macie podobne zdanie, i jeden, w którym się różnicie. Zapytajcie się nawzajem, " +
+					"co stoi za odpowiedzią i jaka mała zmiana byłaby pomocna dla każdej osoby."));
+				resultList.appendChild(closing);
 				showScreen("results");
 			}
 			(async () => {
